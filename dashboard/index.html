@@ -59,6 +59,16 @@ td.n{white-space:normal}
 .hot{color:var(--red);font-weight:600}.ok{color:var(--good);font-weight:600}
 .foot{color:var(--mut);font-size:13px}
 .fx{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:10px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.ideas{display:grid;gap:0}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.idea p{margin:4px 0 0;color:var(--mut);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.idea .by{font-size:12px;color:var(--mut);margin-top:6px}
+.idea .bt{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:flex-end}
+.idea .bt button{min-height:32px;padding:4px 10px;font-size:13px}
+.idea .bt button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.idea .ask{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.idea .ask code{font-size:12px}
+@media(max-width:600px){.idea{grid-template-columns:minmax(0,1fr)}.idea .bt{justify-content:flex-start}}
 .fx input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--red)}
 .fx b{display:block;font-weight:600}.fx p{margin:2px 0 0;color:var(--mut);font-size:14px}
 .fx code{font:600 13px Inter,sans-serif;background:color-mix(in srgb,var(--bar) 22%,transparent);padding:2px 6px;border-radius:4px;white-space:nowrap}
@@ -93,7 +103,8 @@ td.n{white-space:normal}
     </div>
   </div>
   <div class="note" id="note" hidden></div>
-  <form class="note" id="keyf" hidden><span>Enter the dashboard key to load live data: </span><input id="key" type="password" autocomplete="off" placeholder="cq-…" style="width:16em"> <button>Load</button> <button type="button" id="demo">Show sample data</button></form>
+  <div class="note" id="keyf" hidden><span id="authmsg">Sign in with your Google account to load live data.</span> <button type="button" id="gin">Sign in with Google</button> <button type="button" id="demo">Show sample data</button></div>
+  <div class="foot" id="who" hidden></div>
   <div class="kpis" id="kpis"></div>
 
   <div class="grid">
@@ -111,6 +122,13 @@ td.n{white-space:normal}
       <div class="hist" id="hist"></div>
     </section>
   </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2 id="ideaH">Ideas from the board</h2>
+    <p class="sub">Notes your collaborators pin on the feedback board, copied here by Claude. Mark each one; the status goes back to the board on the next sync. To build one, ask Claude in the project with the line shown under it.</p>
+    <div class="ideas" id="ideas"></div>
+    <div class="act"><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="ideaAll" style="min-height:0;vertical-align:-2px"> Show done and not-now</label><span class="msg" id="imsg"></span></div>
+  </section>
 
   <div class="grid">
     <section class="card">
@@ -156,6 +174,7 @@ td.n{white-space:normal}
   <p class="foot" id="foot"></p>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const URL_='https://iuhcdgmjhqdforpbjamy.supabase.co',KEY_='sb_publishable_yh9k5_J0DCF9eQV9Tbb9UQ_1EsBmMuh';
@@ -166,6 +185,8 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
 const nf=n=>Math.round(n).toLocaleString('en-US');
+const SB=window.supabase?window.supabase.createClient(URL_,KEY_):null;let TOKEN='';
+const AH=()=>({apikey:KEY_,Authorization:'Bearer '+(TOKEN||KEY_),'Content-Type':'application/json'});
 let RAW=[],SRC='',ST=null,TUNE={id:0,cfg:{}},HIST=[],LIVE=false;
 const EN={grunt:'goblins',spitter:'wraiths',bomber:'rot slimes',skel:'Risen Dead',boss:'The Creature'};
 const ETY=c=>c==='CLUB GOBLIN'||c==='GOBLIN'?'grunt':c==='WRAITH'||c==='A CURSED BOLT'?'spitter':c==='ROT SLIME'||c==='A SLIME BURST'?'bomber':c==='RISEN DEAD'?'skel':c==='THE CREATURE'?'boss':'';
@@ -210,14 +231,22 @@ function renderTune(){const c=TUNE.cfg,rows=[];for(const g of ['hp','count','dmg
   $('knobs').innerHTML=rows.join('')||'<p class="sub">All defaults. Nothing pushed yet.</p>';
   $('hist').innerHTML=HIST.slice(0,6).map(h=>`<div><span>#${h.id} · ${esc(new Date(h.at).toLocaleString())}${h.active?' · live':''}</span><span>${esc(h.note||'')}</span></div>`).join('');}
 function merge(base,chs){const c=JSON.parse(JSON.stringify(base||{}));for(const [g,k,v] of chs){if(g==='lowres'){c.lowres=v;continue;}c[g]=c[g]||{};c[g][k]=Math.max(.5,Math.min(1.5,v));if(c[g][k]===1)delete c[g][k];}return c;}
-async function loadTune(){if(!LIVE){HIST=[];return;}try{const r=await fetch(URL_+'/rest/v1/cq_tuning?select=id,at,cfg,note,active&order=id.desc&limit=20',{headers:{apikey:KEY_}});if(!r.ok)throw new Error(r.status);HIST=await r.json();const a=HIST.find(h=>h.active);TUNE=a?{id:a.id,cfg:a.cfg||{}}:{id:0,cfg:{}};}catch(e){$('pmsg').textContent='Could not read live tuning ('+e.message+'). Has the SQL script run?';}}
-async function pushCfg(cfg,note){if(!LIVE){$('pmsg').textContent='Sample data: pushing is off. Enter the dashboard key first.';return;}
-  $('pmsg').textContent='Pushing…';try{const r=await fetch(URL_+'/rest/v1/rpc/cq_push',{method:'POST',headers:{apikey:KEY_,'Content-Type':'application/json'},body:JSON.stringify({tok:store.get('cq.dashkey'),cfg,note:note||''})});
+async function loadTune(){if(!LIVE){HIST=[];return;}try{const r=await fetch(URL_+'/rest/v1/cq_tuning?select=id,at,cfg,note,active&order=id.desc&limit=20',{headers:AH()});if(!r.ok)throw new Error(r.status);HIST=await r.json();const a=HIST.find(h=>h.active);TUNE=a?{id:a.id,cfg:a.cfg||{}}:{id:0,cfg:{}};}catch(e){$('pmsg').textContent='Could not read live tuning ('+e.message+'). Has the SQL script run?';}}
+async function pushCfg(cfg,note){if(!LIVE){$('pmsg').textContent='Sample data: pushing is off. Sign in first.';return;}
+  $('pmsg').textContent='Pushing…';try{const r=await fetch(URL_+'/rest/v1/rpc/cq_push',{method:'POST',headers:AH(),body:JSON.stringify({cfg,note:note||''})});
     if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));const id=await r.json();await loadTune();render();$('pmsg').textContent=`Live as tuning #${id}. New runs pick it up.`;}catch(e){$('pmsg').textContent='Push failed: '+e.message;}}
+let IDEAS=[];const IST={new:'New',planned:'Planned',done:'Done',skip:'Not now'},IAR={bugs:'Bug',ideas:'Idea',weapons:'Weapons',enemies:'Enemies',bosses:'Bosses',ui:'UI',controls:'Controls',levels:'Levels',other:'Other'};
+async function loadIdeas(){if(!LIVE){IDEAS=[];return;}try{const r=await fetch(URL_+'/rest/v1/rpc/cq_ideas_list',{method:'POST',headers:AH(),body:'{}'});if(!r.ok)throw new Error(r.status);IDEAS=await r.json();$('imsg').textContent='';}catch(e){IDEAS=[];$('imsg').textContent='Could not read board ideas ('+e.message+'). Has supabase-board-ideas.sql run?';}renderIdeas();}
+function renderIdeas(){const all=$('ideaAll').checked,open=IDEAS.filter(i=>i.status==='new'||i.status==='planned'),rows=(all?IDEAS:open);
+  $('ideaH').textContent=open.length?`Ideas from the board · ${open.length} open`:'Ideas from the board';
+  $('ideas').innerHTML=rows.length?rows.map(i=>`<div class="idea"><div><b>${esc(i.title)}</b> <span class="tag">${esc(IAR[i.area]||i.area)}</span>${i.body?'<p>'+esc(i.body)+'</p>':''}<div class="by">${esc(i.author||'Collaborator')}${i.created_at?' · '+esc(new Date(i.created_at).toLocaleDateString()):''}${i.reply?' · Build note: '+esc(i.reply):''}</div></div><div class="bt">${['planned','done','skip'].map(k=>`<button data-id="${esc(i.id)}" data-st="${k}" aria-pressed="${i.status===k}">${IST[k]}</button>`).join('')}</div>${i.status==='planned'?`<div class="ask">Ask Claude: <code>Build the board idea "${esc(i.title)}"</code></div>`:''}</div>`).join(''):`<p class="sub">${LIVE?'No open ideas. New notes on the board show up here after the next sync.':'Sign in to see ideas from the feedback board.'}</p>`;}
+$('ideaAll').addEventListener('change',renderIdeas);
+$('ideas').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-st]');if(!b||!LIVE)return;const i=IDEAS.find(x=>x.id===b.dataset.id);if(!i)return;const ns=i.status===b.dataset.st?'new':b.dataset.st;
+  try{const r=await fetch(URL_+'/rest/v1/rpc/cq_idea_set',{method:'POST',headers:AH(),body:JSON.stringify({idea_id:i.id,new_status:ns})});if(!r.ok)throw new Error(r.status);i.status=ns;renderIdeas();$('imsg').textContent='Saved. The board updates on the next sync.';}catch(e){$('imsg').textContent='Could not save ('+e.message+').';}});
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-async function fetchLive(tok){const out=[];let after=0;
-  for(let i=0;i<200;i++){const r=await fetch(URL_+'/rest/v1/rpc/cq_read',{method:'POST',headers:{apikey:KEY_,'Content-Type':'application/json'},body:JSON.stringify({tok,after_id:after,since:new Date(Date.now()-90*864e5).toISOString()})});
+async function fetchLive(){const out=[];let after=0;
+  for(let i=0;i<200;i++){const r=await fetch(URL_+'/rest/v1/rpc/cq_read',{method:'POST',headers:AH(),body:JSON.stringify({after_id:after,since:new Date(Date.now()-90*864e5).toISOString()})});
     if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,140));const rows=await r.json();out.push(...rows);if(rows.length<1000)break;after=rows[rows.length-1].id;}
   return out;}
 
@@ -296,12 +325,16 @@ function render(){const {E,RS,done,players}=build();const wins=done.filter(r=>r.
   $('foot').textContent=`${SRC}. ${nf(E.length)} events in view. Unfinished runs (still playing or lost signal) count toward rooms reached but not toward rates.`;}
 
 function setVers(){const vs=[...new Set(RAW.map(e=>e.v).filter(Boolean))].sort().reverse(),cur=$('ver').value;$('ver').innerHTML='<option value="">All builds</option>'+vs.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');}
-function useDemo(msg){LIVE=false;TUNE={id:0,cfg:{}};HIST=[];RAW=demo();SRC='Sample data (made up, for layout only)';$('note').hidden=false;$('note').textContent=msg||'Showing made-up sample data.';setVers();render();}
-async function load(){const tok=store.get('cq.dashkey');if(!tok){$('keyf').hidden=false;useDemo('Showing made-up sample data until you enter the dashboard key.');$('note').hidden=true;return;}
+function useDemo(msg){LIVE=false;IDEAS=[];renderIdeas();TUNE={id:0,cfg:{}};HIST=[];RAW=demo();SRC='Sample data (made up, for layout only)';$('note').hidden=false;$('note').textContent=msg||'Showing made-up sample data.';setVers();render();}
+async function load(){let ses=null;try{ses=SB?(await SB.auth.getSession()).data.session:null;}catch(e){}
+  TOKEN=ses?ses.access_token:'';$('who').hidden=!ses;if(ses)$('who').innerHTML='Signed in as '+esc(ses.user.email)+' · <a href="#" id="gout">Sign out</a>';
+  if(!ses){$('keyf').hidden=false;useDemo('');$('note').hidden=true;return;}
   $('keyf').hidden=true;$('lede').textContent='Loading live data…';
-  try{RAW=await fetchLive(tok);LIVE=true;await loadTune();SRC='Live data from Supabase, loaded '+new Date().toLocaleTimeString();$('note').hidden=true;setVers();render();}
-  catch(e){$('keyf').hidden=false;useDemo('Could not load live data ('+e.message+'). Showing made-up sample data instead.');}}
-$('keyf').addEventListener('submit',ev=>{ev.preventDefault();const v=$('key').value.trim();if(v){store.set('cq.dashkey',v);load();}});
+  try{RAW=await fetchLive();LIVE=true;await loadTune();await loadIdeas();SRC='Live data from Supabase, loaded '+new Date().toLocaleTimeString();$('note').hidden=true;setVers();render();}
+  catch(e){$('keyf').hidden=false;$('authmsg').textContent=/^(401|403|400)/.test(e.message)?'This Google account does not have access.':'Could not load live data ('+e.message+').';useDemo('Showing made-up sample data instead.');}}
+$('gin').addEventListener('click',()=>{if(!SB){$('authmsg').textContent='Sign-in library did not load.';return;}SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});});
+document.addEventListener('click',async ev=>{if(ev.target&&ev.target.id==='gout'){ev.preventDefault();try{await SB.auth.signOut();}catch(e){}location.reload();}});
+if(SB)SB.auth.onAuthStateChange((evn)=>{if(evn==='SIGNED_IN'&&!LIVE)load();});
 $('demo').addEventListener('click',()=>useDemo());
 $('push').addEventListener('click',()=>{const S=window._S||[],sel=[...$('fixes').querySelectorAll('input:checked')].map(el=>S[+el.dataset.i]);const chs=sel.flatMap(f=>f.ch||[]);if(!chs.length)return;
   const note=$('pnote').value.trim()||sel.map(f=>f.id).join(', ');pushCfg(merge(TUNE.cfg,chs),note);});
@@ -309,7 +342,6 @@ $('reset').addEventListener('click',()=>{if($('reset').dataset.arm){delete $('re
 $('undo').addEventListener('click',()=>{const prev=HIST.filter(h=>!h.active)[0];if(!LIVE){$('pmsg').textContent='Sample data: pushing is off.';return;}pushCfg(prev?prev.cfg:{},'undo to #'+(prev?prev.id:'defaults'));});
 $('reload').addEventListener('click',load);
 ['days','mode','ver','dev'].forEach(id=>$(id).addEventListener('change',render));
-window.__cqdemo=demo;
 load();
 }
 </script>
