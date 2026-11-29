@@ -59,6 +59,16 @@ td.n{white-space:normal}
 .hot{color:var(--red);font-weight:600}.ok{color:var(--good);font-weight:600}
 .foot{color:var(--mut);font-size:13px}
 .fx{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:10px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.ideas{display:grid;gap:0}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.idea p{margin:4px 0 0;color:var(--mut);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.idea .by{font-size:12px;color:var(--mut);margin-top:6px}
+.idea .bt{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:flex-end}
+.idea .bt button{min-height:32px;padding:4px 10px;font-size:13px}
+.idea .bt button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.idea .ask{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.idea .ask code{font-size:12px}
+@media(max-width:600px){.idea{grid-template-columns:minmax(0,1fr)}.idea .bt{justify-content:flex-start}}
 .fx input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--red)}
 .fx b{display:block;font-weight:600}.fx p{margin:2px 0 0;color:var(--mut);font-size:14px}
 .fx code{font:600 13px Inter,sans-serif;background:color-mix(in srgb,var(--bar) 22%,transparent);padding:2px 6px;border-radius:4px;white-space:nowrap}
@@ -93,7 +103,8 @@ td.n{white-space:normal}
     </div>
   </div>
   <div class="note" id="note" hidden></div>
-  <form class="note" id="keyf" hidden><span>Enter the dashboard key to load live data: </span><input id="key" type="password" autocomplete="off" placeholder="cq-…" style="width:16em"> <button>Load</button> <button type="button" id="demo">Show sample data</button></form>
+  <div class="note" id="keyf" hidden><span id="authmsg">Sign in with your Google account to load live data.</span> <button type="button" id="gin">Sign in with Google</button> <button type="button" id="demo">Show sample data</button></div>
+  <div class="foot" id="who" hidden></div>
   <div class="kpis" id="kpis"></div>
 
   <div class="grid">
@@ -111,6 +122,13 @@ td.n{white-space:normal}
       <div class="hist" id="hist"></div>
     </section>
   </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2 id="ideaH">Ideas from the board</h2>
+    <p class="sub">Notes your collaborators pin on the feedback board, copied here by Claude. Mark each one; the status goes back to the board on the next sync. To build one, ask Claude in the project with the line shown under it.</p>
+    <div class="ideas" id="ideas"></div>
+    <div class="act"><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="ideaAll" style="min-height:0;vertical-align:-2px"> Show done and not-now</label><span class="msg" id="imsg"></span></div>
+  </section>
 
   <div class="grid">
     <section class="card">
@@ -134,7 +152,7 @@ td.n{white-space:normal}
     </section>
     <section class="card">
       <h2 id="gunH">Weapons</h2>
-      <p class="sub">Share of all shots and kills, and how runs that owned the weapon went.</p>
+      <p class="sub" id="gunS"></p>
       <div class="scroll"><table id="guns"></table></div>
     </section>
   </div>
@@ -156,6 +174,7 @@ td.n{white-space:normal}
   <p class="foot" id="foot"></p>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const URL_='https://iuhcdgmjhqdforpbjamy.supabase.co',KEY_='sb_publishable_yh9k5_J0DCF9eQV9Tbb9UQ_1EsBmMuh';
@@ -166,6 +185,8 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
 const nf=n=>Math.round(n).toLocaleString('en-US');
+const SB=window.supabase?window.supabase.createClient(URL_,KEY_):null;let TOKEN='';
+const AH=()=>({apikey:KEY_,Authorization:'Bearer '+(TOKEN||KEY_),'Content-Type':'application/json'});
 let RAW=[],SRC='',ST=null,TUNE={id:0,cfg:{}},HIST=[],LIVE=false;
 const EN={grunt:'goblins',spitter:'wraiths',bomber:'rot slimes',skel:'Risen Dead',boss:'The Creature'};
 const ETY=c=>c==='CLUB GOBLIN'||c==='GOBLIN'?'grunt':c==='WRAITH'||c==='A CURSED BOLT'?'spitter':c==='ROT SLIME'||c==='A SLIME BURST'?'bomber':c==='RISEN DEAD'?'skel':c==='THE CREATURE'?'boss':'';
@@ -191,11 +212,13 @@ function suggest(){const S=[],{rm,W,B,done,perf,pr}=ST;const rl=n=>n===BOSS?'the
   for(const t in tot)if(td>=15&&t!=='boss'&&tot[t]/td>.35){const others=['grunt','spitter','bomber','skel'].filter(o=>o!==t);
     S.push({id:'dmg'+t,t:`${EN[t]} cause ${Math.round(100*tot[t]/td)}% of all deaths`,p:`Deaths feel samey. Shift threat around: ${EN[t]} deal 10% less damage, the other enemies 5% more.`,ch:[['dmg',t,r2(cur('dmg',t)*.9)],...others.map(o=>['dmg',o,r2(cur('dmg',o)*1.05)])]});}
   /* variety: weapons nobody uses */
-  for(const w of ['shotgun','cannon']){const x=W[w];if(!x||x.runs<15)continue;const kpr=x.k/x.runs,rk=W.rifle?W.rifle.k/W.rifle.runs:0;if(rk&&kpr<rk*.12)S.push({id:'w'+w,t:`${WN[w]} gets few kills when owned (${kpr.toFixed(1)} per run)`,p:'Players stick to the rifle. Raise its damage 10% so switching is worth it.',ch:[['wdmg',w,r2(cur('wdmg',w)*1.1)]]});}
+  for(const w of ['shotgun','cannon']){const x=W[w];if(!x||x.runs<15||x.rooms<30)continue;const kpr=x.kpr,rk=W.rifle?W.rifle.kpr:0;if(rk&&kpr<rk*.25)S.push({id:'w'+w,t:`${WN[w]} gets few kills while carried (${kpr.toFixed(1)} per room vs ${rk.toFixed(1)} for the rifle)`,p:'Players stick to the rifle. Raise its damage 10% so switching is worth it.',ch:[['wdmg',w,r2(cur('wdmg',w)*1.1)]]});}
   /* frame rate */
   const lr=[];for(const d of ['tablet','phone']){const x=pr(perf.filter(e=>e.dev===d).map(e=>e.d));if(x&&x.n>=30&&x.a>20)lr.push(d);}
   const L=TUNE.cfg.lowres||[];if(lr.some(d=>!L.includes(d)))S.push({id:'lowres',t:`${lr.join(' and ')} players average under 50 fps`,p:`Start ${lr.join(' and ')} players on CHUNKY resolution (they can still change it in Settings).`,ch:[['lowres',null,[...new Set([...L,...lr])]]]});
-  for(let n=1;n<=BOSS;n++){const x=pr(rm[n].pf);if(x&&x.n>=30&&x.a>22)S.push({id:'perf'+n,t:`${rl(n)} runs at ${x.a.toFixed(1)} ms a frame (${Math.round(1000/x.a)} fps)`,p:`About ${x.en.toFixed(1)} enemies on screen. Fewer props or particles there is the real fix (code change); this pushes fewer but tougher enemies to keep the threat.`,ch:[['count',n,r2(cur('count',n)*.9)],['hp',n,r2(cur('hp',n)*1.1)]]});}
+  {const R=[];for(let n=1;n<=BOSS;n++){const x=pr(rm[n].pf);if(x&&x.n>=30)R.push([n,x]);}const av=R.map(r=>r[1].a).sort((a,b)=>a-b),med=av.length?av[av.length>>1]:0;
+  if(R.length>=3&&med>22)S.push({id:'perfall',t:`The whole game runs at about ${Math.round(1000/med)} fps (${med.toFixed(1)} ms a frame in a typical room)`,p:'Every room is slow, so this is the devices or the renderer, not one room. Tuning enemies will not fix it; it needs optimization work in code.',ch:null});
+  for(const [n,x] of R)if(x.a>22&&x.a>=med*1.25&&x.a-med>=4)S.push({id:'perf'+n,t:`${rl(n)} is much slower than the rest: ${x.a.toFixed(1)} ms a frame vs ${med.toFixed(1)} ms typical`,p:`About ${x.en.toFixed(1)} enemies on screen. Fewer props or particles there is the real fix (code change); this pushes fewer but tougher enemies to keep the threat.`,ch:[['count',n,r2(cur('count',n)*.9)],['hp',n,r2(cur('hp',n)*1.1)]]});}
   for(const k in B){const b=B[k];if(!BN[k]||b.off<30)continue;if(b.pick/b.off>.5)S.push({id:'b'+k,t:`${BN[k]} is picked ${Math.round(100*b.pick/b.off)}% of the time it is offered`,p:'Builds converge on it. Make the boons offered beside it more tempting rather than only nerfing it.',ch:null});}
   for(const f of S){f.t=f.t[0].toUpperCase()+f.t.slice(1);if(f.ch&&TUNE.id&&ST.nowRuns<20&&f.ch.some(([g,k])=>g==='lowres'?(TUNE.cfg.lowres||[]).length:cur(g,k)!==1)){f.wait=`Already tuned. Waiting for 20 runs on tuning #${TUNE.id} before suggesting more (${ST.nowRuns} so far).`;f.ch=null;}}
   return S;}
@@ -210,14 +233,22 @@ function renderTune(){const c=TUNE.cfg,rows=[];for(const g of ['hp','count','dmg
   $('knobs').innerHTML=rows.join('')||'<p class="sub">All defaults. Nothing pushed yet.</p>';
   $('hist').innerHTML=HIST.slice(0,6).map(h=>`<div><span>#${h.id} · ${esc(new Date(h.at).toLocaleString())}${h.active?' · live':''}</span><span>${esc(h.note||'')}</span></div>`).join('');}
 function merge(base,chs){const c=JSON.parse(JSON.stringify(base||{}));for(const [g,k,v] of chs){if(g==='lowres'){c.lowres=v;continue;}c[g]=c[g]||{};c[g][k]=Math.max(.5,Math.min(1.5,v));if(c[g][k]===1)delete c[g][k];}return c;}
-async function loadTune(){if(!LIVE){HIST=[];return;}try{const r=await fetch(URL_+'/rest/v1/cq_tuning?select=id,at,cfg,note,active&order=id.desc&limit=20',{headers:{apikey:KEY_}});if(!r.ok)throw new Error(r.status);HIST=await r.json();const a=HIST.find(h=>h.active);TUNE=a?{id:a.id,cfg:a.cfg||{}}:{id:0,cfg:{}};}catch(e){$('pmsg').textContent='Could not read live tuning ('+e.message+'). Has the SQL script run?';}}
-async function pushCfg(cfg,note){if(!LIVE){$('pmsg').textContent='Sample data: pushing is off. Enter the dashboard key first.';return;}
-  $('pmsg').textContent='Pushing…';try{const r=await fetch(URL_+'/rest/v1/rpc/cq_push',{method:'POST',headers:{apikey:KEY_,'Content-Type':'application/json'},body:JSON.stringify({tok:store.get('cq.dashkey'),cfg,note:note||''})});
+async function loadTune(){if(!LIVE){HIST=[];return;}try{const r=await fetch(URL_+'/rest/v1/cq_tuning?select=id,at,cfg,note,active&order=id.desc&limit=20',{headers:AH()});if(!r.ok)throw new Error(r.status);HIST=await r.json();const a=HIST.find(h=>h.active);TUNE=a?{id:a.id,cfg:a.cfg||{}}:{id:0,cfg:{}};}catch(e){$('pmsg').textContent='Could not read live tuning ('+e.message+'). Has the SQL script run?';}}
+async function pushCfg(cfg,note){if(!LIVE){$('pmsg').textContent='Sample data: pushing is off. Sign in first.';return;}
+  $('pmsg').textContent='Pushing…';try{const r=await fetch(URL_+'/rest/v1/rpc/cq_push',{method:'POST',headers:AH(),body:JSON.stringify({cfg,note:note||''})});
     if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));const id=await r.json();await loadTune();render();$('pmsg').textContent=`Live as tuning #${id}. New runs pick it up.`;}catch(e){$('pmsg').textContent='Push failed: '+e.message;}}
+let IDEAS=[];const IST={new:'New',planned:'Planned',done:'Done',skip:'Not now'},IAR={bugs:'Bug',ideas:'Idea',weapons:'Weapons',enemies:'Enemies',bosses:'Bosses',ui:'UI',controls:'Controls',levels:'Levels',other:'Other'};
+async function loadIdeas(){if(!LIVE){IDEAS=[];return;}try{const r=await fetch(URL_+'/rest/v1/rpc/cq_ideas_list',{method:'POST',headers:AH(),body:'{}'});if(!r.ok)throw new Error(r.status);IDEAS=await r.json();$('imsg').textContent='';}catch(e){IDEAS=[];$('imsg').textContent='Could not read board ideas ('+e.message+'). Has supabase-board-ideas.sql run?';}renderIdeas();}
+function renderIdeas(){const all=$('ideaAll').checked,open=IDEAS.filter(i=>i.status==='new'||i.status==='planned'),rows=(all?IDEAS:open);
+  $('ideaH').textContent=open.length?`Ideas from the board · ${open.length} open`:'Ideas from the board';
+  $('ideas').innerHTML=rows.length?rows.map(i=>`<div class="idea"><div><b>${esc(i.title)}</b> <span class="tag">${esc(IAR[i.area]||i.area)}</span>${i.body?'<p>'+esc(i.body)+'</p>':''}<div class="by">${esc(i.author||'Collaborator')}${i.created_at?' · '+esc(new Date(i.created_at).toLocaleDateString()):''}${i.reply?' · Build note: '+esc(i.reply):''}</div></div><div class="bt">${['planned','done','skip'].map(k=>`<button data-id="${esc(i.id)}" data-st="${k}" aria-pressed="${i.status===k}">${IST[k]}</button>`).join('')}</div>${i.status==='planned'?`<div class="ask">Ask Claude: <code>Build the board idea "${esc(i.title)}"</code></div>`:''}</div>`).join(''):`<p class="sub">${LIVE?'No open ideas. New notes on the board show up here after the next sync.':'Sign in to see ideas from the feedback board.'}</p>`;}
+$('ideaAll').addEventListener('change',renderIdeas);
+$('ideas').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-st]');if(!b||!LIVE)return;const i=IDEAS.find(x=>x.id===b.dataset.id);if(!i)return;const ns=i.status===b.dataset.st?'new':b.dataset.st;
+  try{const r=await fetch(URL_+'/rest/v1/rpc/cq_idea_set',{method:'POST',headers:AH(),body:JSON.stringify({idea_id:i.id,new_status:ns})});if(!r.ok)throw new Error(r.status);i.status=ns;renderIdeas();$('imsg').textContent='Saved. The board updates on the next sync.';}catch(e){$('imsg').textContent='Could not save ('+e.message+').';}});
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-async function fetchLive(tok){const out=[];let after=0;
-  for(let i=0;i<200;i++){const r=await fetch(URL_+'/rest/v1/rpc/cq_read',{method:'POST',headers:{apikey:KEY_,'Content-Type':'application/json'},body:JSON.stringify({tok,after_id:after,since:new Date(Date.now()-90*864e5).toISOString()})});
+async function fetchLive(){const out=[];let after=0;
+  for(let i=0;i<200;i++){const r=await fetch(URL_+'/rest/v1/rpc/cq_read',{method:'POST',headers:AH(),body:JSON.stringify({after_id:after,since:new Date(Date.now()-90*864e5).toISOString()})});
     if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,140));const rows=await r.json();out.push(...rows);if(rows.length<1000)break;after=rows[rows.length-1].id;}
   return out;}
 
@@ -230,7 +261,7 @@ function demo(){let s=20261127;const R=()=>(s=s*16807%2147483647)/2147483647;con
       E('run_start',1,{mode:R()<.9?'normal':'test'});
       for(room=1;room<=BOSS;room++){const off=[pick(boons),pick(boons),pick(boons)],b=R()<.25&&off.includes('glass')?'glass':off[Math.floor(R()*3)];E('boon',room,{id:b,opts:off});
         if(b==='shotgun'||b==='cannon'||b==='blade'){if(!wps.includes(b))wps.push(b);}else lv[b]=(lv[b]||0)+1;
-        E('room_start',room,{});const n=3+Math.floor(R()*6);for(let j=0;j<n;j++){t+=5000;const heavy=dev!=='desktop'?1.6:1,a=frame[room]*heavy*(.8+R()*.5);E('perf',room,{avg:+a.toFixed(1),worst:Math.round(a*(2+R()*4)),slow:+(Math.max(0,a-14)/60).toFixed(3),en:+(3+room*1.3*R()).toFixed(1)});}
+        E('room_start',room,{weapons:wps.slice()});const n=3+Math.floor(R()*6);for(let j=0;j<n;j++){t+=5000;const heavy=dev!=='desktop'?1.6:1,a=frame[room]*heavy*(.8+R()*.5);E('perf',room,{avg:+a.toFixed(1),worst:Math.round(a*(2+R()*4)),slow:+(Math.max(0,a-14)/60).toFixed(3),en:+(3+room*1.3*R()).toFixed(1)});}
         let pd=die[room];if(lv.glass)pd*=1.5;if(lv.vampiric)pd*=.8;if(lv.chain)pd*=.85;if(wps.includes('cannon'))pd*=.85;
         for(const w of wps){const sh=w==='rifle'?60+R()*80:w==='blade'?R()*15:R()*30;guns[w]=(guns[w]||0)+Math.round(sh);gk[w]=(gk[w]||0)+Math.round(sh/(w==='rifle'?9:4));}
         if(R()<pd){const c=pick(causes[room]);E('death',room,{cause:c,weapon:pick(wps)});res='dead';break;}
@@ -241,9 +272,9 @@ function demo(){let s=20261127;const R=()=>(s=s*16807%2147483647)/2147483647;con
 
 function build(){const days=+$('days').value,mode=$('mode').value,ver=$('ver').value,dev=$('dev').value,since=Date.now()-days*864e5;
   const ev=RAW.filter(e=>Date.parse(e.at)>=since&&(!ver||e.v===ver)&&(!dev||e.dev===dev));
-  const runs=new Map();const R=id=>{let r=runs.get(id);if(!r){r={id,tune:0,mode:'',max:0,res:'',end:0,boons:{},weapons:[],guns:{},gk:{},secs:0,pid:''};runs.set(id,r);}return r;};
+  const runs=new Map();const R=id=>{let r=runs.get(id);if(!r){r={id,tune:0,mode:'',max:0,res:'',end:0,boons:{},weapons:[],guns:{},gk:{},secs:0,pid:'',rw:{}};runs.set(id,r);}return r;};
   for(const e of ev){if(!e.rid)continue;const r=R(e.rid);r.pid=e.pid;const d=e.d||{};
-    if(e.ev==='run_start'){r.mode=d.mode||'';r.tune=d.tune|0;}if(e.ev==='room_start'&&e.room>r.max)r.max=e.room;
+    if(e.ev==='run_start'){r.mode=d.mode||'';r.tune=d.tune|0;}if(e.ev==='room_start'){if(e.room>r.max)r.max=e.room;if(d.weapons)r.rw[e.room]=d.weapons;}
     if(e.ev==='run_end'){r.res=d.res;r.end=e.room;r.boons=d.boons||{};r.weapons=d.weapons||[];r.guns=d.guns||{};r.gk=d.gk||{};r.secs=d.secs||0;if(e.room>r.max)r.max=e.room;}}
   const ok=r=>mode==='all'||r.mode==='normal'||r.mode==='';const keep=new Set([...runs.values()].filter(r=>ok(r)&&r.max>0).map(r=>r.id));
   const E=ev.filter(e=>!e.rid||keep.has(e.rid)),RS=[...runs.values()].filter(r=>keep.has(r.id)),done=RS.filter(r=>r.res);
@@ -278,11 +309,16 @@ function render(){const {E,RS,done,players}=build();const wins=done.filter(r=>r.
   $('boons').innerHTML=`<tr><th>Boon</th><th>Pick rate</th><th>Picks</th><th>Win %</th><th>Avg room</th></tr>`+bk.map(k=>{const b=B[k],pr=b.off?b.pick/b.off:0,wr=b.runs?b.win/b.runs:0,ar=b.runs?b.reach/b.runs:0;
     return`<tr><td>${esc(BN[k])}</td><td><span class="mini" style="width:${Math.round(pr*60)}px"></span>${pct(b.pick,b.off)}</td><td>${b.pick}</td><td class="${b.runs>4?(wr>baseW*1.2?'ok':wr<baseW*.8?'hot':''):''}">${pct(b.win,b.runs)}</td><td class="${b.runs>4?(ar>baseR+.4?'ok':ar<baseR-.4?'hot':''):''}">${ar?ar.toFixed(1):'–'}</td></tr>`;}).join('')+`<tr><td class="foot">All runs</td><td></td><td></td><td>${Math.round(baseW*100)}%</td><td>${baseR.toFixed(1)}</td></tr>`;
   /* weapons */
-  const W={};let ts=0,tk=0;for(const r of done){for(const w in r.guns){(W[w]=W[w]||{s:0,k:0,runs:0,win:0,reach:0}).s+=r.guns[w];ts+=r.guns[w];}for(const w in r.gk){(W[w]=W[w]||{s:0,k:0,runs:0,win:0,reach:0}).k+=r.gk[w];tk+=r.gk[w];}
-    for(const w of r.weapons){(W[w]=W[w]||{s:0,k:0,runs:0,win:0,reach:0}).runs++;W[w].reach+=r.max;if(r.res==='win')W[w].win++;}}
-  const wk=Object.keys(W).sort((a,b)=>W[b].k-W[a].k);
-  $('gunH').textContent=wk.length?`${WN[wk[0]]||wk[0]} gets ${pct(W[wk[0]].k,tk)} of kills`:'Weapons';
-  $('guns').innerHTML=`<tr><th>Weapon</th><th>Shots</th><th>Kills</th><th>Runs</th><th>Win %</th><th>Avg room</th></tr>`+wk.map(w=>{const x=W[w];return`<tr><td>${esc(WN[w]||w)}</td><td>${pct(x.s,ts)}</td><td><span class="mini" style="width:${Math.round(60*x.k/(tk||1))}px"></span>${pct(x.k,tk)}</td><td>${x.runs}</td><td>${pct(x.win,x.runs)}</td><td>${x.runs?(x.reach/x.runs).toFixed(1):'–'}</td></tr>`;}).join('');
+  /* acq(r,w): first room the run carried w (room_start weapon list); old runs without it count from room 1 */
+  const acq=(r,w)=>{const ks=Object.keys(r.rw).map(Number).sort((a,b)=>a-b);if(!ks.length)return r.weapons.includes(w)?1:99;for(const k of ks)if(r.rw[k].includes(w))return k;return r.weapons.includes(w)?r.max+1:99;};
+  const W={};for(const r of done){const ws=new Set([...r.weapons,...Object.keys(r.guns),...Object.keys(r.gk)]);for(const w of ws){const a=acq(r,w);if(a>=99)continue;const x=W[w]=W[w]||{s:0,k:0,runs:0,win:0,rooms:0,acq:0,exp:0,np:0};
+    x.runs++;x.s+=r.guns[w]||0;x.k+=r.gk[w]||0;x.rooms+=Math.max(0,Math.min(r.max,BOSS)-a+1);x.acq+=Math.min(a,BOSS);if(r.res==='win')x.win++;
+    const peers=done.filter(q=>q.max>=Math.min(a,BOSS)&&acq(q,w)>Math.min(a,BOSS));if(peers.length){x.np++;x.exp+=peers.filter(q=>q.res==='win').length/peers.length;}}}
+  for(const w in W){const x=W[w];x.kpr=x.rooms?x.k/x.rooms:0;x.spr=x.rooms?x.s/x.rooms:0;x.ex=x.np?x.exp/x.np:null;x.wr=x.runs?x.win/x.runs:0;}
+  const wk=Object.keys(W).filter(w=>W[w].rooms).sort((a,b)=>W[b].kpr-W[a].kpr),mk=wk.length?W[wk[0]].kpr:1,low=wk.filter(w=>W[w].runs>=5).slice(-1)[0];
+  $('gunH').textContent=low&&wk.length>1?`${WN[low]||low} gets the fewest kills per room carried`:'Weapons';
+  $('gunS').textContent='Counted only from the room each weapon was picked up. Expected is the win rate of runs that reached the same room without it (blank for starting weapons, since every run has them).';
+  $('guns').innerHTML=`<tr><th>Weapon</th><th>Kills per room</th><th>Shots per room</th><th>Runs</th><th>Picked up</th><th>Win %</th><th>Expected</th></tr>`+wk.map(w=>{const x=W[w],d=x.wr-x.ex,big=x.ex!=null&&x.np>=5&&Math.abs(d)>.1;return`<tr><td>${esc(WN[w]||w)}</td><td><span class="mini" style="width:${Math.round(60*x.kpr/(mk||1))}px"></span>${x.kpr.toFixed(1)}</td><td>${x.spr.toFixed(0)}</td><td>${x.runs}</td><td>${x.acq/x.runs<=1.05?'start':'room '+(x.acq/x.runs).toFixed(1)}</td><td class="${big?(d>0?'ok':'hot'):''}">${Math.round(x.wr*100)}%</td><td>${x.ex==null?'–':Math.round(x.ex*100)+'%'}</td></tr>`;}).join('');
   /* perf */
   const pr=p=>{if(!p.length)return null;const a=p.reduce((s,d)=>s+d.avg,0)/p.length,ws=p.map(d=>d.worst).sort((x,y)=>x-y),sl=p.reduce((s,d)=>s+(d.slow||0),0)/p.length,en=p.reduce((s,d)=>s+(d.en||0),0)/p.length;return{a,w95:ws[Math.floor(ws.length*.95)]||ws[ws.length-1],sl,en,n:p.length};};
   const prow=(lab,x)=>x?`<tr><td>${lab}</td><td class="${x.a>16.7?'hot':''}"><span class="mini${x.a>16.7?' r':''}" style="width:${Math.min(70,Math.round(x.a*2))}px"></span>${x.a.toFixed(1)} ms</td><td>${Math.round(x.w95)} ms</td><td>${(x.sl*100).toFixed(1)}%</td><td>${x.en.toFixed(1)}</td><td>${x.n}</td></tr>`:'';
@@ -292,16 +328,20 @@ function render(){const {E,RS,done,players}=build();const wins=done.filter(r=>r.
   $('perf').innerHTML=ph+pRooms.map(o=>prow(o.i===BOSS?'Boss':'Room '+o.i,o.x)).join('');
   $('devs').innerHTML=ph.replace('Room','Device')+['desktop','tablet','phone'].map(d=>prow(d[0].toUpperCase()+d.slice(1),pr(perf.filter(e=>e.dev===d).map(e=>e.d)))).join('');
   $('rooms').innerHTML=`<tr><th>Room</th><th>Entered</th><th>Cleared</th><th>Avg clear</th><th>Dmg taken</th><th>Death rate</th></tr>`+rm.slice(1).map((x,i)=>`<tr><td>${i+1===BOSS?'Boss':i+1}</td><td>${x.reach}</td><td>${x.clr}</td><td>${x.clr?Math.round(x.cs/x.clr)+'s':'–'}</td><td>${x.clr?Math.round(x.dmg/x.clr):'–'}</td><td class="${x.die/(x.reach||1)>.25?'hot':''}">${pct(x.die,x.reach)}</td></tr>`).join('');
-  ST={rm,B,W,tk,done,perf,pr,baseW,baseR,nowRuns:RS.filter(r=>r.tune===TUNE.id).length};renderFix();
+  ST={rm,B,W,done,perf,pr,baseW,baseR,nowRuns:RS.filter(r=>r.tune===TUNE.id).length};renderFix();
   $('foot').textContent=`${SRC}. ${nf(E.length)} events in view. Unfinished runs (still playing or lost signal) count toward rooms reached but not toward rates.`;}
 
 function setVers(){const vs=[...new Set(RAW.map(e=>e.v).filter(Boolean))].sort().reverse(),cur=$('ver').value;$('ver').innerHTML='<option value="">All builds</option>'+vs.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');}
-function useDemo(msg){LIVE=false;TUNE={id:0,cfg:{}};HIST=[];RAW=demo();SRC='Sample data (made up, for layout only)';$('note').hidden=false;$('note').textContent=msg||'Showing made-up sample data.';setVers();render();}
-async function load(){const tok=store.get('cq.dashkey');if(!tok){$('keyf').hidden=false;useDemo('Showing made-up sample data until you enter the dashboard key.');$('note').hidden=true;return;}
+function useDemo(msg){LIVE=false;IDEAS=[];renderIdeas();TUNE={id:0,cfg:{}};HIST=[];RAW=demo();SRC='Sample data (made up, for layout only)';$('note').hidden=false;$('note').textContent=msg||'Showing made-up sample data.';setVers();render();}
+async function load(){let ses=null;try{ses=SB?(await SB.auth.getSession()).data.session:null;}catch(e){}
+  TOKEN=ses?ses.access_token:'';$('who').hidden=!ses;if(ses)$('who').innerHTML='Signed in as '+esc(ses.user.email)+' · <a href="#" id="gout">Sign out</a>';
+  if(!ses){$('keyf').hidden=false;useDemo('');$('note').hidden=true;return;}
   $('keyf').hidden=true;$('lede').textContent='Loading live data…';
-  try{RAW=await fetchLive(tok);LIVE=true;await loadTune();SRC='Live data from Supabase, loaded '+new Date().toLocaleTimeString();$('note').hidden=true;setVers();render();}
-  catch(e){$('keyf').hidden=false;useDemo('Could not load live data ('+e.message+'). Showing made-up sample data instead.');}}
-$('keyf').addEventListener('submit',ev=>{ev.preventDefault();const v=$('key').value.trim();if(v){store.set('cq.dashkey',v);load();}});
+  try{RAW=await fetchLive();LIVE=true;await loadTune();await loadIdeas();SRC='Live data from Supabase, loaded '+new Date().toLocaleTimeString();$('note').hidden=true;setVers();render();}
+  catch(e){$('keyf').hidden=false;$('authmsg').textContent=/^(401|403|400)/.test(e.message)?'This Google account does not have access.':'Could not load live data ('+e.message+').';useDemo('Showing made-up sample data instead.');}}
+$('gin').addEventListener('click',()=>{if(!SB){$('authmsg').textContent='Sign-in library did not load.';return;}SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});});
+document.addEventListener('click',async ev=>{if(ev.target&&ev.target.id==='gout'){ev.preventDefault();try{await SB.auth.signOut();}catch(e){}location.reload();}});
+if(SB)SB.auth.onAuthStateChange((evn)=>{if(evn==='SIGNED_IN'&&!LIVE)load();});
 $('demo').addEventListener('click',()=>useDemo());
 $('push').addEventListener('click',()=>{const S=window._S||[],sel=[...$('fixes').querySelectorAll('input:checked')].map(el=>S[+el.dataset.i]);const chs=sel.flatMap(f=>f.ch||[]);if(!chs.length)return;
   const note=$('pnote').value.trim()||sel.map(f=>f.id).join(', ');pushCfg(merge(TUNE.cfg,chs),note);});
@@ -309,7 +349,6 @@ $('reset').addEventListener('click',()=>{if($('reset').dataset.arm){delete $('re
 $('undo').addEventListener('click',()=>{const prev=HIST.filter(h=>!h.active)[0];if(!LIVE){$('pmsg').textContent='Sample data: pushing is off.';return;}pushCfg(prev?prev.cfg:{},'undo to #'+(prev?prev.id:'defaults'));});
 $('reload').addEventListener('click',load);
 ['days','mode','ver','dev'].forEach(id=>$(id).addEventListener('change',render));
-window.__cqdemo=demo;
 load();
 }
 </script>
