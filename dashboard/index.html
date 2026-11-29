@@ -152,7 +152,7 @@ td.n{white-space:normal}
     </section>
     <section class="card">
       <h2 id="gunH">Weapons</h2>
-      <p class="sub">Share of all shots and kills, and how runs that owned the weapon went.</p>
+      <p class="sub" id="gunS"></p>
       <div class="scroll"><table id="guns"></table></div>
     </section>
   </div>
@@ -212,7 +212,7 @@ function suggest(){const S=[],{rm,W,B,done,perf,pr}=ST;const rl=n=>n===BOSS?'the
   for(const t in tot)if(td>=15&&t!=='boss'&&tot[t]/td>.35){const others=['grunt','spitter','bomber','skel'].filter(o=>o!==t);
     S.push({id:'dmg'+t,t:`${EN[t]} cause ${Math.round(100*tot[t]/td)}% of all deaths`,p:`Deaths feel samey. Shift threat around: ${EN[t]} deal 10% less damage, the other enemies 5% more.`,ch:[['dmg',t,r2(cur('dmg',t)*.9)],...others.map(o=>['dmg',o,r2(cur('dmg',o)*1.05)])]});}
   /* variety: weapons nobody uses */
-  for(const w of ['shotgun','cannon']){const x=W[w];if(!x||x.runs<15)continue;const kpr=x.k/x.runs,rk=W.rifle?W.rifle.k/W.rifle.runs:0;if(rk&&kpr<rk*.12)S.push({id:'w'+w,t:`${WN[w]} gets few kills when owned (${kpr.toFixed(1)} per run)`,p:'Players stick to the rifle. Raise its damage 10% so switching is worth it.',ch:[['wdmg',w,r2(cur('wdmg',w)*1.1)]]});}
+  for(const w of ['shotgun','cannon']){const x=W[w];if(!x||x.runs<15||x.rooms<30)continue;const kpr=x.kpr,rk=W.rifle?W.rifle.kpr:0;if(rk&&kpr<rk*.25)S.push({id:'w'+w,t:`${WN[w]} gets few kills while carried (${kpr.toFixed(1)} per room vs ${rk.toFixed(1)} for the rifle)`,p:'Players stick to the rifle. Raise its damage 10% so switching is worth it.',ch:[['wdmg',w,r2(cur('wdmg',w)*1.1)]]});}
   /* frame rate */
   const lr=[];for(const d of ['tablet','phone']){const x=pr(perf.filter(e=>e.dev===d).map(e=>e.d));if(x&&x.n>=30&&x.a>20)lr.push(d);}
   const L=TUNE.cfg.lowres||[];if(lr.some(d=>!L.includes(d)))S.push({id:'lowres',t:`${lr.join(' and ')} players average under 50 fps`,p:`Start ${lr.join(' and ')} players on CHUNKY resolution (they can still change it in Settings).`,ch:[['lowres',null,[...new Set([...L,...lr])]]]});
@@ -261,7 +261,7 @@ function demo(){let s=20261127;const R=()=>(s=s*16807%2147483647)/2147483647;con
       E('run_start',1,{mode:R()<.9?'normal':'test'});
       for(room=1;room<=BOSS;room++){const off=[pick(boons),pick(boons),pick(boons)],b=R()<.25&&off.includes('glass')?'glass':off[Math.floor(R()*3)];E('boon',room,{id:b,opts:off});
         if(b==='shotgun'||b==='cannon'||b==='blade'){if(!wps.includes(b))wps.push(b);}else lv[b]=(lv[b]||0)+1;
-        E('room_start',room,{});const n=3+Math.floor(R()*6);for(let j=0;j<n;j++){t+=5000;const heavy=dev!=='desktop'?1.6:1,a=frame[room]*heavy*(.8+R()*.5);E('perf',room,{avg:+a.toFixed(1),worst:Math.round(a*(2+R()*4)),slow:+(Math.max(0,a-14)/60).toFixed(3),en:+(3+room*1.3*R()).toFixed(1)});}
+        E('room_start',room,{weapons:wps.slice()});const n=3+Math.floor(R()*6);for(let j=0;j<n;j++){t+=5000;const heavy=dev!=='desktop'?1.6:1,a=frame[room]*heavy*(.8+R()*.5);E('perf',room,{avg:+a.toFixed(1),worst:Math.round(a*(2+R()*4)),slow:+(Math.max(0,a-14)/60).toFixed(3),en:+(3+room*1.3*R()).toFixed(1)});}
         let pd=die[room];if(lv.glass)pd*=1.5;if(lv.vampiric)pd*=.8;if(lv.chain)pd*=.85;if(wps.includes('cannon'))pd*=.85;
         for(const w of wps){const sh=w==='rifle'?60+R()*80:w==='blade'?R()*15:R()*30;guns[w]=(guns[w]||0)+Math.round(sh);gk[w]=(gk[w]||0)+Math.round(sh/(w==='rifle'?9:4));}
         if(R()<pd){const c=pick(causes[room]);E('death',room,{cause:c,weapon:pick(wps)});res='dead';break;}
@@ -272,9 +272,9 @@ function demo(){let s=20261127;const R=()=>(s=s*16807%2147483647)/2147483647;con
 
 function build(){const days=+$('days').value,mode=$('mode').value,ver=$('ver').value,dev=$('dev').value,since=Date.now()-days*864e5;
   const ev=RAW.filter(e=>Date.parse(e.at)>=since&&(!ver||e.v===ver)&&(!dev||e.dev===dev));
-  const runs=new Map();const R=id=>{let r=runs.get(id);if(!r){r={id,tune:0,mode:'',max:0,res:'',end:0,boons:{},weapons:[],guns:{},gk:{},secs:0,pid:''};runs.set(id,r);}return r;};
+  const runs=new Map();const R=id=>{let r=runs.get(id);if(!r){r={id,tune:0,mode:'',max:0,res:'',end:0,boons:{},weapons:[],guns:{},gk:{},secs:0,pid:'',rw:{}};runs.set(id,r);}return r;};
   for(const e of ev){if(!e.rid)continue;const r=R(e.rid);r.pid=e.pid;const d=e.d||{};
-    if(e.ev==='run_start'){r.mode=d.mode||'';r.tune=d.tune|0;}if(e.ev==='room_start'&&e.room>r.max)r.max=e.room;
+    if(e.ev==='run_start'){r.mode=d.mode||'';r.tune=d.tune|0;}if(e.ev==='room_start'){if(e.room>r.max)r.max=e.room;if(d.weapons)r.rw[e.room]=d.weapons;}
     if(e.ev==='run_end'){r.res=d.res;r.end=e.room;r.boons=d.boons||{};r.weapons=d.weapons||[];r.guns=d.guns||{};r.gk=d.gk||{};r.secs=d.secs||0;if(e.room>r.max)r.max=e.room;}}
   const ok=r=>mode==='all'||r.mode==='normal'||r.mode==='';const keep=new Set([...runs.values()].filter(r=>ok(r)&&r.max>0).map(r=>r.id));
   const E=ev.filter(e=>!e.rid||keep.has(e.rid)),RS=[...runs.values()].filter(r=>keep.has(r.id)),done=RS.filter(r=>r.res);
@@ -309,11 +309,16 @@ function render(){const {E,RS,done,players}=build();const wins=done.filter(r=>r.
   $('boons').innerHTML=`<tr><th>Boon</th><th>Pick rate</th><th>Picks</th><th>Win %</th><th>Avg room</th></tr>`+bk.map(k=>{const b=B[k],pr=b.off?b.pick/b.off:0,wr=b.runs?b.win/b.runs:0,ar=b.runs?b.reach/b.runs:0;
     return`<tr><td>${esc(BN[k])}</td><td><span class="mini" style="width:${Math.round(pr*60)}px"></span>${pct(b.pick,b.off)}</td><td>${b.pick}</td><td class="${b.runs>4?(wr>baseW*1.2?'ok':wr<baseW*.8?'hot':''):''}">${pct(b.win,b.runs)}</td><td class="${b.runs>4?(ar>baseR+.4?'ok':ar<baseR-.4?'hot':''):''}">${ar?ar.toFixed(1):'–'}</td></tr>`;}).join('')+`<tr><td class="foot">All runs</td><td></td><td></td><td>${Math.round(baseW*100)}%</td><td>${baseR.toFixed(1)}</td></tr>`;
   /* weapons */
-  const W={};let ts=0,tk=0;for(const r of done){for(const w in r.guns){(W[w]=W[w]||{s:0,k:0,runs:0,win:0,reach:0}).s+=r.guns[w];ts+=r.guns[w];}for(const w in r.gk){(W[w]=W[w]||{s:0,k:0,runs:0,win:0,reach:0}).k+=r.gk[w];tk+=r.gk[w];}
-    for(const w of r.weapons){(W[w]=W[w]||{s:0,k:0,runs:0,win:0,reach:0}).runs++;W[w].reach+=r.max;if(r.res==='win')W[w].win++;}}
-  const wk=Object.keys(W).sort((a,b)=>W[b].k-W[a].k);
-  $('gunH').textContent=wk.length?`${WN[wk[0]]||wk[0]} gets ${pct(W[wk[0]].k,tk)} of kills`:'Weapons';
-  $('guns').innerHTML=`<tr><th>Weapon</th><th>Shots</th><th>Kills</th><th>Runs</th><th>Win %</th><th>Avg room</th></tr>`+wk.map(w=>{const x=W[w];return`<tr><td>${esc(WN[w]||w)}</td><td>${pct(x.s,ts)}</td><td><span class="mini" style="width:${Math.round(60*x.k/(tk||1))}px"></span>${pct(x.k,tk)}</td><td>${x.runs}</td><td>${pct(x.win,x.runs)}</td><td>${x.runs?(x.reach/x.runs).toFixed(1):'–'}</td></tr>`;}).join('');
+  /* acq(r,w): first room the run carried w (room_start weapon list); old runs without it count from room 1 */
+  const acq=(r,w)=>{const ks=Object.keys(r.rw).map(Number).sort((a,b)=>a-b);if(!ks.length)return r.weapons.includes(w)?1:99;for(const k of ks)if(r.rw[k].includes(w))return k;return r.weapons.includes(w)?r.max+1:99;};
+  const W={};for(const r of done){const ws=new Set([...r.weapons,...Object.keys(r.guns),...Object.keys(r.gk)]);for(const w of ws){const a=acq(r,w);if(a>=99)continue;const x=W[w]=W[w]||{s:0,k:0,runs:0,win:0,rooms:0,acq:0,exp:0,np:0};
+    x.runs++;x.s+=r.guns[w]||0;x.k+=r.gk[w]||0;x.rooms+=Math.max(0,Math.min(r.max,BOSS)-a+1);x.acq+=Math.min(a,BOSS);if(r.res==='win')x.win++;
+    const peers=done.filter(q=>q.max>=Math.min(a,BOSS)&&acq(q,w)>Math.min(a,BOSS));if(peers.length){x.np++;x.exp+=peers.filter(q=>q.res==='win').length/peers.length;}}}
+  for(const w in W){const x=W[w];x.kpr=x.rooms?x.k/x.rooms:0;x.spr=x.rooms?x.s/x.rooms:0;x.ex=x.np?x.exp/x.np:null;x.wr=x.runs?x.win/x.runs:0;}
+  const wk=Object.keys(W).filter(w=>W[w].rooms).sort((a,b)=>W[b].kpr-W[a].kpr),mk=wk.length?W[wk[0]].kpr:1,low=wk.filter(w=>W[w].runs>=5).slice(-1)[0];
+  $('gunH').textContent=low&&wk.length>1?`${WN[low]||low} gets the fewest kills per room carried`:'Weapons';
+  $('gunS').textContent='Counted only from the room each weapon was picked up. Expected is the win rate of runs that reached the same room without it (blank for starting weapons, since every run has them).';
+  $('guns').innerHTML=`<tr><th>Weapon</th><th>Kills per room</th><th>Shots per room</th><th>Runs</th><th>Picked up</th><th>Win %</th><th>Expected</th></tr>`+wk.map(w=>{const x=W[w],d=x.wr-x.ex,big=x.ex!=null&&x.np>=5&&Math.abs(d)>.1;return`<tr><td>${esc(WN[w]||w)}</td><td><span class="mini" style="width:${Math.round(60*x.kpr/(mk||1))}px"></span>${x.kpr.toFixed(1)}</td><td>${x.spr.toFixed(0)}</td><td>${x.runs}</td><td>${x.acq/x.runs<=1.05?'start':'room '+(x.acq/x.runs).toFixed(1)}</td><td class="${big?(d>0?'ok':'hot'):''}">${Math.round(x.wr*100)}%</td><td>${x.ex==null?'–':Math.round(x.ex*100)+'%'}</td></tr>`;}).join('');
   /* perf */
   const pr=p=>{if(!p.length)return null;const a=p.reduce((s,d)=>s+d.avg,0)/p.length,ws=p.map(d=>d.worst).sort((x,y)=>x-y),sl=p.reduce((s,d)=>s+(d.slow||0),0)/p.length,en=p.reduce((s,d)=>s+(d.en||0),0)/p.length;return{a,w95:ws[Math.floor(ws.length*.95)]||ws[ws.length-1],sl,en,n:p.length};};
   const prow=(lab,x)=>x?`<tr><td>${lab}</td><td class="${x.a>16.7?'hot':''}"><span class="mini${x.a>16.7?' r':''}" style="width:${Math.min(70,Math.round(x.a*2))}px"></span>${x.a.toFixed(1)} ms</td><td>${Math.round(x.w95)} ms</td><td>${(x.sl*100).toFixed(1)}%</td><td>${x.en.toFixed(1)}</td><td>${x.n}</td></tr>`:'';
@@ -323,7 +328,7 @@ function render(){const {E,RS,done,players}=build();const wins=done.filter(r=>r.
   $('perf').innerHTML=ph+pRooms.map(o=>prow(o.i===BOSS?'Boss':'Room '+o.i,o.x)).join('');
   $('devs').innerHTML=ph.replace('Room','Device')+['desktop','tablet','phone'].map(d=>prow(d[0].toUpperCase()+d.slice(1),pr(perf.filter(e=>e.dev===d).map(e=>e.d)))).join('');
   $('rooms').innerHTML=`<tr><th>Room</th><th>Entered</th><th>Cleared</th><th>Avg clear</th><th>Dmg taken</th><th>Death rate</th></tr>`+rm.slice(1).map((x,i)=>`<tr><td>${i+1===BOSS?'Boss':i+1}</td><td>${x.reach}</td><td>${x.clr}</td><td>${x.clr?Math.round(x.cs/x.clr)+'s':'–'}</td><td>${x.clr?Math.round(x.dmg/x.clr):'–'}</td><td class="${x.die/(x.reach||1)>.25?'hot':''}">${pct(x.die,x.reach)}</td></tr>`).join('');
-  ST={rm,B,W,tk,done,perf,pr,baseW,baseR,nowRuns:RS.filter(r=>r.tune===TUNE.id).length};renderFix();
+  ST={rm,B,W,done,perf,pr,baseW,baseR,nowRuns:RS.filter(r=>r.tune===TUNE.id).length};renderFix();
   $('foot').textContent=`${SRC}. ${nf(E.length)} events in view. Unfinished runs (still playing or lost signal) count toward rooms reached but not toward rates.`;}
 
 function setVers(){const vs=[...new Set(RAW.map(e=>e.v).filter(Boolean))].sort().reverse(),cur=$('ver').value;$('ver').innerHTML='<option value="">All builds</option>'+vs.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');}
