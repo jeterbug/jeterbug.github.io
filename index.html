@@ -311,7 +311,21 @@ form{display:grid;gap:14px;min-width:0}
 [data-tilt].tilting{transition:transform .12s linear,box-shadow .3s}
 [data-tilt].tilting::after{opacity:1}
 
-
+/* custom cursor (fine pointers only; native cursor kept over text fields) */
+.cc-dot,.cc-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;opacity:0;transition:opacity .25s}
+.cc-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--accent-text)}
+.cc-ring{width:32px;height:32px;margin:-16px 0 0 -16px;border:1.5px solid var(--accent);opacity:0}
+.cc-ring i{position:absolute;inset:-1.5px;border-radius:50%;background:var(--accent);opacity:0;transform:scale(.9);transition:opacity .3s var(--ease),transform .35s var(--ease)}
+.cc-ring{transition:opacity .25s,width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),border-color .3s}
+html.cc-on .cc-dot{opacity:1}html.cc-on .cc-ring{opacity:.45}
+html.cc-on,html.cc-on *{cursor:none!important}
+html.cc-on :is(input,textarea,select,[contenteditable]){cursor:text!important}
+html.cc-hover .cc-ring{width:48px;height:48px;margin:-24px 0 0 -24px;opacity:.7}
+html.cc-hover .cc-ring i{opacity:.14;transform:none}
+html.cc-grab .cc-ring{width:44px;height:44px;margin:-22px 0 0 -22px;opacity:.6;border-style:dashed}
+html.cc-down .cc-ring{width:24px;height:24px;margin:-12px 0 0 -12px;opacity:.8}
+html.cc-text .cc-dot,html.cc-text .cc-ring,html.cc-out .cc-dot,html.cc-out .cc-ring{opacity:0}
+html.cc-foot .cc-dot{background:var(--on-accent)}html.cc-foot .cc-ring{border-color:var(--on-accent)}html.cc-foot .cc-ring i{background:var(--on-accent)}
 
 /* ---------- phone ---------- */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40}
@@ -727,6 +741,32 @@ if(!reduce&&matchMedia('(hover: hover) and (pointer: fine)').matches){
     });
     el.addEventListener('pointerleave',()=>{el.classList.remove('tilting');el.style.transform=''});
   });
+}
+
+/* ---------- custom cursor: dot follows exactly, ring trails; desktop mouse only ---------- */
+if(!reduce&&matchMedia('(hover: hover) and (pointer: fine)').matches){
+  const h=document.documentElement,dot=document.createElement('div'),ring=document.createElement('div');
+  dot.className='cc-dot';ring.className='cc-ring';ring.innerHTML='<i></i>';
+  dot.setAttribute('aria-hidden','true');ring.setAttribute('aria-hidden','true');
+  document.body.append(ring,dot);
+  let x=-100,y=-100,rx=x,ry=y,raf=0,shown=false;
+  const tick=()=>{rx+=(x-rx)*.2;ry+=(y-ry)*.2;ring.style.transform=`translate3d(${rx}px,${ry}px,0)`;raf=Math.abs(x-rx)+Math.abs(y-ry)>.1?requestAnimationFrame(tick):0};
+  addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'){h.classList.remove('cc-on');return}
+    x=e.clientX;y=e.clientY;dot.style.transform=`translate3d(${x}px,${y}px,0)`;
+    if(!shown){shown=true;rx=x;ry=y;h.classList.add('cc-on')}
+    h.classList.remove('cc-out');
+    const t=e.target;
+    h.classList.toggle('cc-text',!!t.closest('input,textarea,select,[contenteditable]'));
+    h.classList.toggle('cc-grab',!!t.closest('.card'));
+    h.classList.toggle('cc-hover',!t.closest('.card')&&!!t.closest('a,button,label,summary,[role=button]'));
+    h.classList.toggle('cc-foot',!!t.closest('.foot'));
+    if(!raf)raf=requestAnimationFrame(tick);
+  },{passive:true});
+  addEventListener('pointerdown',()=>h.classList.add('cc-down'));
+  addEventListener('pointerup',()=>h.classList.remove('cc-down'));
+  document.addEventListener('mouseleave',()=>h.classList.add('cc-out'));
+  document.addEventListener('mouseenter',()=>h.classList.remove('cc-out'));
 }
 
 /* ---------- sidebar ---------- */
