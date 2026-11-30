@@ -311,22 +311,25 @@ form{display:grid;gap:14px;min-width:0}
 [data-tilt].tilting{transition:transform .12s linear,box-shadow .3s}
 [data-tilt].tilting::after{opacity:1}
 
-/* custom cursor: thick halo ring. Clickable: tightens and glows. Card: four grab ticks, pulled in while dragging. Text field: morphs into a caret bar. Turns grey over orange backgrounds. Fine pointers only. */
+/* custom cursor: thick halo ring. Clickable: tightens and glows. Card: a custom open hand that closes while dragging. Text field: morphs into a caret bar. Turns grey over orange backgrounds. Fine pointers only. */
 :root{--cc:var(--accent)}
 html.cc-alt{--cc:#e4e1dc}
 .cc-ring,.cc-pulse{position:fixed;left:0;top:0;pointer-events:none;z-index:9999}
 .cc-ring{opacity:0;transition:opacity .25s}
-.cc-ring b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:14px;border:3.5px solid var(--cc);background:transparent;box-shadow:0 0 6px color-mix(in srgb,var(--cc) 50%,transparent);transition:transform .35s var(--ease),left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease),border-radius .3s var(--ease),border-color .35s var(--ease),background-color .35s var(--ease),box-shadow .35s var(--ease)}
-.cc-ring i{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .25s var(--ease)}
-.cc-ring i s{position:absolute;left:-2px;top:-24px;width:4px;height:7px;border-radius:2px;background:var(--cc);transform-origin:2px 24px;transform:rotate(var(--r));transition:top .3s var(--ease),height .3s var(--ease),transform-origin .3s var(--ease),background-color .35s var(--ease)}
-.cc-ring i s:nth-child(2){--r:90deg}.cc-ring i s:nth-child(3){--r:180deg}.cc-ring i s:nth-child(4){--r:270deg}
+.cc-ring b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:14px;border:3.5px solid var(--cc);background:transparent;box-shadow:0 0 6px color-mix(in srgb,var(--cc) 50%,transparent);transition:opacity .25s var(--ease),transform .35s var(--ease),left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease),border-radius .3s var(--ease),border-color .35s var(--ease),background-color .35s var(--ease),box-shadow .35s var(--ease)}
 html.cc-on .cc-ring{opacity:1}
 html.cc-on,html.cc-on *{cursor:none!important}
 html.cc-hover .cc-ring b{transform:scale(.62);background:color-mix(in srgb,var(--cc) 22%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--cc) 12%,transparent),0 0 14px 6px color-mix(in srgb,var(--cc) 22%,transparent)}
-html.cc-grab .cc-ring i{opacity:1}
-html.cc-grab .cc-ring b{transform:scale(.8)}
-html.cc-grabbing .cc-ring b,html.cc-grab.cc-down .cc-ring b{transform:scale(.55);background:color-mix(in srgb,var(--cc) 30%,transparent)}
-html.cc-grabbing .cc-ring i s,html.cc-grab.cc-down .cc-ring i s{top:-16px;height:5px;transform-origin:2px 16px}
+html.cc-grab .cc-ring b{transform:scale(.4);opacity:0}
+.cc-hand{position:absolute;left:-15px;top:-15px;width:30px;height:30px;opacity:0;transform:scale(.6) rotate(-8deg);transition:opacity .25s var(--ease),transform .35s var(--ease);filter:drop-shadow(0 1px 3px color-mix(in srgb,var(--cc) 35%,transparent))}
+.cc-hand .ol *{fill:var(--cc);stroke:var(--cc);stroke-width:4.5;transition:fill .35s,stroke .35s}
+.cc-hand .fl *{fill:color-mix(in srgb,var(--cc) 20%,var(--panel));transition:fill .35s}
+.cc-hand .open,.cc-hand .closed{transition:opacity .2s var(--ease)}
+.cc-hand .closed{opacity:0}
+html.cc-grab .cc-hand{opacity:1;transform:none}
+html.cc-grabbing .cc-hand,html.cc-grab.cc-down .cc-hand{transform:scale(.9)}
+html.cc-grabbing .cc-hand .open,html.cc-grab.cc-down .cc-hand .open{opacity:0}
+html.cc-grabbing .cc-hand .closed,html.cc-grab.cc-down .cc-hand .closed{opacity:1}
 html.cc-text .cc-ring b{left:-2px;top:-12px;width:4px;height:24px;border-radius:2px;border-width:2px;background:var(--cc);box-shadow:0 0 6px color-mix(in srgb,var(--cc) 45%,transparent)}
 html.cc-down:not(.cc-text):not(.cc-grab) .cc-ring b{transform:scale(.5);transition-duration:.15s}
 html.cc-out .cc-ring{opacity:0}
@@ -751,10 +754,10 @@ if(!reduce&&matchMedia('(hover: hover) and (pointer: fine)').matches){
   });
 }
 
-/* ---------- custom cursor: halo ring that tightens on clickables, grab ticks on cards, caret in text fields; grey over orange; desktop mouse only ---------- */
+/* ---------- custom cursor: halo ring that tightens on clickables, hand on cards, caret in text fields; grey over orange; desktop mouse only ---------- */
 if(!reduce&&matchMedia('(hover: hover) and (pointer: fine)').matches){
   const h=document.documentElement,ring=document.createElement('div');
-  ring.className='cc-ring';ring.innerHTML='<b></b><i><s></s><s></s><s></s><s></s></i>';ring.setAttribute('aria-hidden','true');
+  ring.className='cc-ring';ring.innerHTML='<b></b><svg class="cc-hand" viewBox="0 0 32 32"><g class="open"><g class="ol"><rect x="9" y="6" width="4.2" height="13" rx="2.1"/><rect x="13.6" y="3.5" width="4.2" height="15" rx="2.1"/><rect x="18.2" y="4.5" width="4.2" height="14.5" rx="2.1"/><rect x="22.8" y="8" width="4" height="12" rx="2"/><rect x="3.5" y="13.5" width="4.2" height="10" rx="2.1" transform="rotate(-38 5.6 18.5)"/><rect x="8" y="13.5" width="18.8" height="14.5" rx="6"/></g><g class="fl"><rect x="9" y="6" width="4.2" height="13" rx="2.1"/><rect x="13.6" y="3.5" width="4.2" height="15" rx="2.1"/><rect x="18.2" y="4.5" width="4.2" height="14.5" rx="2.1"/><rect x="22.8" y="8" width="4" height="12" rx="2"/><rect x="3.5" y="13.5" width="4.2" height="10" rx="2.1" transform="rotate(-38 5.6 18.5)"/><rect x="8" y="13.5" width="18.8" height="14.5" rx="6"/></g></g><g class="closed"><g class="ol"><rect x="9" y="11" width="4.2" height="8" rx="2.1"/><rect x="13.6" y="9.5" width="4.2" height="9" rx="2.1"/><rect x="18.2" y="10" width="4.2" height="9" rx="2.1"/><rect x="22.8" y="11.5" width="4" height="8" rx="2"/><rect x="5" y="15" width="4.2" height="8" rx="2.1" transform="rotate(-55 7.1 19)"/><rect x="8" y="14" width="18.8" height="14" rx="6"/></g><g class="fl"><rect x="9" y="11" width="4.2" height="8" rx="2.1"/><rect x="13.6" y="9.5" width="4.2" height="9" rx="2.1"/><rect x="18.2" y="10" width="4.2" height="9" rx="2.1"/><rect x="22.8" y="11.5" width="4" height="8" rx="2"/><rect x="5" y="15" width="4.2" height="8" rx="2.1" transform="rotate(-55 7.1 19)"/><rect x="8" y="14" width="18.8" height="14" rx="6"/></g></g></svg>';ring.setAttribute('aria-hidden','true');
   document.body.append(ring);
   let x=-100,y=-100,rx=x,ry=y,raf=0,shown=false,swapT=0,last=null;
   const tick=()=>{const k=h.classList.contains('cc-hover')?.22:.35;rx+=(x-rx)*k;ry+=(y-ry)*k;ring.style.transform=`translate3d(${rx}px,${ry}px,0)`;raf=Math.abs(x-rx)+Math.abs(y-ry)>.1?requestAnimationFrame(tick):0};
