@@ -587,7 +587,7 @@ button.ghost{background:transparent;color:#c8b49a;box-shadow:none;border:2px sol
 <div id="tabnote">Connect a <b>controller</b> or a <b>mouse + keyboard</b> to play</div><div id="mobblk"><svg class="rune" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="30" stroke-width="2" stroke-dasharray="4 6"/><path d="M50 12 L50 88 M50 30 L34 50 L50 70 L66 50 Z"/></svg><h1>COUSIN<span>//</span>QUEST</h1><p>The rifts only open on a <b>desktop or laptop</b>.</p><p class="m">Open this link on a computer with a keyboard and mouse (or a controller) to play.</p></div>
 <script>
 // ---- game version (bump GAME_BUILD each build) ----
-const GAME_BUILD=112;
+const GAME_BUILD=113;
 function gameVer(n=GAME_BUILD){return n<100?'v0.'+n:'v0.'+Math.floor(n/100)+'.'+(n%100);}
 </script>
 <script>(function(){try{const mm=q=>window.matchMedia&&matchMedia(q).matches;const touch=mm('(pointer:coarse)')&&!mm('(any-pointer:fine)'),ua=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -793,7 +793,19 @@ function fv2Tag(){let d=document.getElementById('fv2tag');if(!d){d=document.crea
 
 /* ================= tiny voxel renderer (WebGL) ================= */
 const canvas=$('c');
-const gl=canvas.getContext('webgl',{antialias:false});
+const gl=canvas.getContext('webgl',{antialias:false,powerPreference:'high-performance'});/*PERF_V1*/
+if(gl){(()=>{const P=WebGLRenderingContext.prototype,G0=P.getUniform;
+ const sc=(o,n)=>function(l,a){if(l===null||l===undefined)return o.call(this,l,a);const c=l.__v;if(c!==undefined&&c===a)return;l.__v=a;l.__a=null;o.call(this,l,a);};
+ const vc=(o,len)=>function(l,a,b,cc,d){if(l===null||l===undefined)return o.apply(this,arguments);let c=l.__a;
+   if(c&&c.length===len){if(c[0]===a&&(len<2||c[1]===b)&&(len<3||c[2]===cc)&&(len<4||c[3]===d))return;}else{c=l.__a=new Float32Array(len);}
+   c[0]=a;if(len>1)c[1]=b;if(len>2)c[2]=cc;if(len>3)c[3]=d;l.__v=undefined;o.apply(this,arguments);};
+ const av=o=>function(l,v){if(l===null||l===undefined)return o.call(this,l,v);let c=l.__a;const n=v.length;
+   if(c&&c.length===n){let eq=true;for(let i=0;i<n;i++)if(c[i]!==v[i]){eq=false;break;}if(eq)return;for(let i=0;i<n;i++)c[i]=v[i];}else l.__a=Float32Array.from(v);l.__v=undefined;o.call(this,l,v);};
+ gl.uniform1f=sc(P.uniform1f);gl.uniform1i=sc(P.uniform1i);
+ gl.uniform2f=vc(P.uniform2f,2);gl.uniform3f=vc(P.uniform3f,3);gl.uniform4f=vc(P.uniform4f,4);
+ gl.uniform1fv=av(P.uniform1fv);gl.uniform2fv=av(P.uniform2fv);gl.uniform3fv=av(P.uniform3fv);gl.uniform4fv=av(P.uniform4fv);
+ gl.getUniform=function(p,l){if(l){if(l.__v!==undefined)return l.__v;if(l.__a)return new Float32Array(l.__a);}const r=G0.call(this,p,l);if(l&&r!==null){if(typeof r==='number')l.__v=r;else if(r&&r.length)l.__a=Float32Array.from(r);}return r;};
+})();}
 const VS=`attribute vec3 aPos;attribute vec3 aN;attribute vec3 aC;attribute vec3 aT;uniform mat4 uVP,uM;uniform mat3 uR;uniform vec3 uScale;
 varying vec3 vW,vN,vLN,vLP,vC,vT;
 void main(){vec4 w=uM*vec4(aPos,1.);vW=w.xyz;vN=uR*aN;vLN=aN;vLP=aPos*uScale;vC=aC;vT=aT;gl_Position=uVP*w;}`;
@@ -846,7 +858,7 @@ function initGL(){
   for(const k of ['p','n','c','t'])gl.enableVertexAttribArray(A[k]);
   TPL.b=cv;TPL.s=icoSphere();TPL.c=tube(7,.5,0,1,false,true);TPL.t=tube(8,.5,.5,1,true,true);TPL.k=tube(8,.5,.18,1,true,true);
   TPL.tr=tube(7,.5,.38,1,true,true);TPL.g=tube(3,.5,0,1,false,false);TPL.bowl=tube(8,.36,.5,1,true,false);TPL.mesa=tube(9,.5,.44,3,true,true);
-  for(const k in TPL)MESH[k]=mkMesh(tplGPU(TPL[k]));
+  for(const k in TPL)MESH[k]=mkMesh(tplGPU(TPL[k]));IB.ok=new Set(Object.keys(TPL).map(k=>MESH[k]));
   const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
   const hsh=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v);};
   const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return'rgb('+f(n>>16&255)+','+f(n>>8&255)+','+f(n&255)+')';};
@@ -1192,7 +1204,34 @@ function rotM(yaw,pitch,roll,o){o=o||new Float32Array(9);const cy=Math.cos(yaw),
   o[0]=a00*cz+a01*sz;o[1]=-a00*sz+a01*cz;o[2]=a02;o[3]=a11*sz;o[4]=a11*cz;o[5]=a12;o[6]=a20*cz+a21*sz;o[7]=-a20*sz+a21*cz;o[8]=a22;return o;}
 function mul3(a,b){const o=new Float32Array(9);for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];return o;}
 function mv3(a,v){return[a[0]*v[0]+a[1]*v[1]+a[2]*v[2],a[3]*v[0]+a[4]*v[1]+a[5]*v[2],a[6]*v[0]+a[7]*v[1]+a[8]*v[2]];}
-function boxR(x,y,z,sx,sy,sz,r,col,emis,tile,ts,unlit,mesh){const ms=mesh||MESH.b;bindMesh(ms);
+const IB={rec:0,tried:0,p:null,ext:null,q:new Map(),cap:3000,ok:new Set()};
+function ibInit(){IB.tried=1;try{const X=gl.getExtension('ANGLE_instanced_arrays');if(!X)return;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
+  const p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec3 aP,iO,iX,iY,iZ,iC;uniform mat4 uVP;varying vec3 vW,vC;void main(){vec3 w=iO+iX*aP.x+iY*aP.y+iZ*aP.z;vW=w;vC=iC;gl_Position=uVP*vec4(w,1.);}'));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vW,vC;uniform vec3 uCam,uFog,uMist;uniform float uFogN,uFogF,uFogK,uTime,uMock;'+
+   'void main(){float fd=length(vW-uCam);vec3 col=mix(vC,uFog,clamp((fd-uFogN)/(uFogF-uFogN),0.,1.)*uFogK);'+
+   'float m=clamp(1.-vW.y/1.6,0.,1.)*clamp((fd-3.)/22.,0.,1.)*(.55+.12*sin(vW.x*.35+uTime*.4)*sin(vW.z*.3-uTime*.3));col=mix(col,uMist,m*uFogK);'+
+   'if(uMock<.5){float b=mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y)*2.,4.)/4.;col=floor(col*24.+b)/24.;}gl_FragColor=vec4(col,1.);}'));
+  ['aP','iO','iX','iY','iZ','iC'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  IB.u={};for(const n of ['uVP','uCam','uFog','uMist','uFogN','uFogF','uFogK','uTime','uMock'])IB.u[n]=gl.getUniformLocation(p,n);
+  IB.buf=gl.createBuffer();IB.ext=X;IB.p=p;}catch(err){console.error(err);IB.p=null;}}
+function ibAdd(ms,x,y,z,sx,sy,sz,r,col){let q=IB.q.get(ms);if(!q){q={a:new Float32Array(IB.cap*15),n:0};IB.q.set(ms,q);}if(q.n>=IB.cap)return false;
+  const a=q.a,o=q.n*15;a[o]=x;a[o+1]=y;a[o+2]=z;a[o+3]=r[0]*sx;a[o+4]=r[3]*sx;a[o+5]=r[6]*sx;a[o+6]=r[1]*sy;a[o+7]=r[4]*sy;a[o+8]=r[7]*sy;
+  a[o+9]=r[2]*sz;a[o+10]=r[5]*sz;a[o+11]=r[8]*sz;a[o+12]=col[0];a[o+13]=col[1];a[o+14]=col[2];q.n++;return true;}
+function ibFlush(){IB.rec=0;let any=0;for(const q of IB.q.values())if(q.n)any=1;if(!any||!IB.p)return;
+  const pm=PP.main,g=n=>gl.getUniform(pm,U[n]),X=IB.ext,u=IB.u;
+  const cam=g('uCam'),fog=g('uFog'),mist=g('uMist'),fn=g('uFogN'),ff=g('uFogF'),fk=g('uFogK'),tm=g('uTime'),mk=g('uMock');
+  gl.useProgram(IB.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,cam);gl.uniform3fv(u.uFog,fog);gl.uniform3fv(u.uMist,mist);
+  gl.uniform1f(u.uFogN,fn);gl.uniform1f(u.uFogF,ff);gl.uniform1f(u.uFogK,fk);gl.uniform1f(u.uTime,tm);gl.uniform1f(u.uMock,mk);
+  for(const k of ['p','n','c','t'])gl.disableVertexAttribArray(A[k]);for(let i=0;i<6;i++)gl.enableVertexAttribArray(i);
+  for(const [ms,q] of IB.q){if(!q.n)continue;gl.bindBuffer(gl.ARRAY_BUFFER,ms.b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,48,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,IB.buf);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*15),gl.STREAM_DRAW);
+    for(let i=1;i<6;i++){gl.vertexAttribPointer(i,3,gl.FLOAT,false,60,(i-1)*12);X.vertexAttribDivisorANGLE(i,1);}
+    X.drawArraysInstancedANGLE(gl.TRIANGLES,0,ms.n,q.n);q.n=0;}
+  for(let i=1;i<6;i++)X.vertexAttribDivisorANGLE(i,0);for(let i=0;i<6;i++)gl.disableVertexAttribArray(i);for(const k of ['p','n','c','t'])gl.enableVertexAttribArray(A[k]);
+  gl.useProgram(pm);curMesh=null;}
+function boxR(x,y,z,sx,sy,sz,r,col,emis,tile,ts,unlit,mesh){const ms=mesh||MESH.b;if(IB.rec&&unlit&&unlit!==2&&!(tile>=0)&&IB.ok.has(ms)&&ibAdd(ms,x,y,z,sx,sy,sz,r,col))return;bindMesh(ms);
   M[0]=r[0]*sx;M[1]=r[3]*sx;M[2]=r[6]*sx;M[3]=0;M[4]=r[1]*sy;M[5]=r[4]*sy;M[6]=r[7]*sy;M[7]=0;
   M[8]=r[2]*sz;M[9]=r[5]*sz;M[10]=r[8]*sz;M[11]=0;M[12]=x;M[13]=y;M[14]=z;M[15]=1;
   R9[0]=r[0];R9[1]=r[3];R9[2]=r[6];R9[3]=r[1];R9[4]=r[4];R9[5]=r[7];R9[6]=r[2];R9[7]=r[5];R9[8]=r[8];
@@ -1614,7 +1653,7 @@ function rfBolts(o,x,y,z,W,H,k){if(!G.rbolts)G.rbolts=[];if(o.nbT===undefined)o.
     else{const L=rnd(1.6,3.6);p1=[p0[0]+rx*ca*L+o.nx*rnd(-1,1),p0[1]+sa*L*.8+rnd(-.5,.5),p0[2]+rz*ca*L+o.nz*rnd(-1,1)];}
     G.rbolts.push({a:p0,b:p1,t:0,max:rnd(.14,.26),k});if(!(G.flash&&G.flash.i>1)&&Math.hypot(x-P.x,z-P.z)<40)G.flash={x:p1[0],y:p1[1]+.6,z:p1[2],i:1.6,r:13,c:k?[.5,1.3,1.3]:[1.1,.5,.7]};burst(p1[0],p1[1],p1[2],k?'#bffcff':pick(['#ff5a6a','#ffffff','#2affd8']),5,2.4,.35,.07,2);}
   if(typeof sfx==='function'&&Math.hypot(x-P.x,z-P.z)<30)try{sfx('zap',x,z);}catch(e){}}
-function rfBoltDraw(){if(!G.rbolts||!G.rbolts.length)return;const dt=1/60;
+function rfBoltDraw(){if(!G.rbolts||!G.rbolts.length)return;const dt=G.fdt||0;
   for(const f of G.rbolts){f.t+=dt;const a=f.a,b=f.b,k=1-f.t/f.max,J=.5,N=8,c1=f.k?C('#1fd8c0'):C(flk()?'#ff3a4a':'#1fd8c0'),c2=C('#f4ffff');let prev=a,mid=null;
     for(let i=1;i<=N;i++){const t=i/N,j=i===N?0:J*Math.sin(t*Math.PI);const p=[a[0]+(b[0]-a[0])*t+rnd(-j,j),a[1]+(b[1]-a[1])*t+rnd(-j,j),a[2]+(b[2]-a[2])*t+rnd(-j,j)];
       seg(prev,p,.16*k+.04,c1,false);seg(prev,p,.04+.03*k,c2,false);if(i===4)mid=p;prev=p;}
@@ -1713,7 +1752,7 @@ function zbUpd(r,dt){const x=r.pile?r.pile.x:r.x,z=r.pile?r.pile.z:r.z,y=groundT
       if(Math.random()<.6)zbPush([x+Math.cos(a)*R*1.5,y+.05,z+Math.sin(a)*R*1.5],[x+Math.cos(a)*R,y+rnd(.25,1)*H,z+Math.sin(a)*R],.07*(1-s*.5),.11,.3,0);
       else{const h1=rnd(.2,1)*H;zbPush([x+Math.cos(a)*R,y+h1,z+Math.sin(a)*R],[x+Math.cos(a2)*R,y+clamp(h1+rnd(-.6,.6),.1,H),z+Math.sin(a2)*R],.06*(1-s*.5),.1,.22,0);}
       if(Math.random()<.35&&!(G.flash&&G.flash.i>1.2))G.flash={x,y:y+1,z,i:1.1*(1-s),r:7,c:[.35,.7,1.6]};}}}
-function zbDraw(){if(!G.zb||!G.zb.length)return;const dt=1/60,c2=C('#d4e8ff');
+function zbDraw(){if(!G.zb||!G.zb.length)return;const dt=G.fdt||0,c2=C('#d4e8ff');
   for(const f of G.zb){f.t+=dt;const a=f.a,b=f.b,k=Math.max(0,1-f.t/f.max),N=f.w>.2?10:6,c1=C(flk()?'#1840ff':'#3890ff');let prev=a,pts=[];
     for(let i=1;i<=N;i++){const t=i/N,j=i===N?0:f.J*Math.sin(t*Math.PI);const p=[a[0]+(b[0]-a[0])*t+rnd(-j,j),a[1]+(b[1]-a[1])*t+rnd(-j,j)*.5,a[2]+(b[2]-a[2])*t+rnd(-j,j)];
       seg(prev,p,f.w*k+.025,c1,false);seg(prev,p,f.w*.3*k+.018,c2,false);pts.push(p);prev=p;}
@@ -2400,11 +2439,13 @@ function armaXf(kind,clip,t){if(!clip)return null;const L=ARMA_D.clips[clip][kin
   return{R:new Float32Array([e(0,0),e(0,1),e(0,2),e(1,0),e(1,1),e(1,2),e(2,0),e(2,1),e(2,2)]),t:[e(0,3),e(1,3),e(2,3)]};}
 const armaP=(X,p)=>{if(!X)return p;const q=mv3(X.R,p);return[q[0]+X.t[0],q[1]+X.t[1],q[2]+X.t[2]];};
 function armaSkin(o,clip,t){const key=clip?clip+t.toFixed(4):'idle';if(o.key===key)return o.mesh;o.key=key;const M=armaMats(o,clip,t),VM=o.VM,P=o.P,BI=o.BI,BW=o.BW,nv=P.length/3;
-  for(let v=0;v<nv;v++){const q=v*12;for(let k=0;k<12;k++)VM[q+k]=0;for(let j=0;j<4;j++){const w=BW[v*4+j];if(w<=0)continue;const b=BI[v*4+j]*12;for(let k=0;k<12;k++)VM[q+k]+=w*M[b+k];}}
+  VM.fill(0);for(let v=0;v<nv;v++){const q=v*12;for(let j=0;j<4;j++){const w=BW[v*4+j];if(w<=0)continue;const b=BI[v*4+j]*12;for(let k=0;k<12;k++)VM[q+k]+=w*M[b+k];}}
   const a=o.arr,CI=o.CI,N=o.N,T=o.T;
   for(let i=0;i<o.n;i++){const v=CI[i],q=v*12,j=i*12,x=P[v*3],y=P[v*3+1],z=P[v*3+2];
     a[j]=VM[q]*x+VM[q+1]*y+VM[q+2]*z+VM[q+3];a[j+1]=VM[q+4]*x+VM[q+5]*y+VM[q+6]*z+VM[q+7];a[j+2]=VM[q+8]*x+VM[q+9]*y+VM[q+10]*z+VM[q+11];
-    for(const [src,si,dj] of [[N,i*3,3],[T,i*4,6]]){const nx=src[si],ny=src[si+1],nz=src[si+2],X=VM[q]*nx+VM[q+1]*ny+VM[q+2]*nz,Y=VM[q+4]*nx+VM[q+5]*ny+VM[q+6]*nz,Z=VM[q+8]*nx+VM[q+9]*ny+VM[q+10]*nz,l=Math.hypot(X,Y,Z)||1;a[j+dj]=X/l;a[j+dj+1]=Y/l;a[j+dj+2]=Z/l;}}
+    const m0=VM[q],m1=VM[q+1],m2=VM[q+2],m4=VM[q+4],m5=VM[q+5],m6=VM[q+6],m8=VM[q+8],m9=VM[q+9],m10=VM[q+10];
+    {const si=i*3,nx=N[si],ny=N[si+1],nz=N[si+2],X=m0*nx+m1*ny+m2*nz,Y=m4*nx+m5*ny+m6*nz,Z=m8*nx+m9*ny+m10*nz,l=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1);a[j+3]=X*l;a[j+4]=Y*l;a[j+5]=Z*l;}
+    {const si=i*4,nx=T[si],ny=T[si+1],nz=T[si+2],X=m0*nx+m1*ny+m2*nz,Y=m4*nx+m5*ny+m6*nz,Z=m8*nx+m9*ny+m10*nz,l=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1);a[j+6]=X*l;a[j+7]=Y*l;a[j+8]=Z*l;}}
   gl.bindBuffer(gl.ARRAY_BUFFER,o.mesh.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,a);curMesh=null;return o.mesh;}
 /* ================= viewmodel ================= */
 // part: [role, x,y,z, sx,sy,sz, color, pitch]
@@ -3510,7 +3551,7 @@ function gobDraw(e,em){if(!GOB.tried){GOB.tried=1;try{gobLoad();}catch(err){cons
   gl.disableVertexAttribArray(4);gl.disableVertexAttribArray(5);gl.useProgram(pm);curMesh=null;return true;}
 
 function render(){
-  if(MOCK.on)ppBegin();mockScene();
+  IB.rec=0;for(const q of IB.q.values())q.n=0;if(MOCK.on)ppBegin();mockScene();
   gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const tr=Math.min(1,P.shake),sh=tr*tr*.55*(+SET.shake||0),st=performance.now()/1000*30,cx=P.x+sh*Math.sin(st*1.7),cy=1.6+P.y+Math.sin(P.bobT*1.7)*.05*(1-P.ads)+sh*Math.sin(st*2.3+1)-(P.land||0)*.4,cz=P.z+sh*Math.sin(st*1.3+2);
   const w=curW();const fov=lerp(BASE_FOV+P.fovKick*12,w.adsFov,ease(P.ads));
@@ -3563,7 +3604,7 @@ function render(){
       else if(anim==='arm'){const a=e.armA;ly-=arg*Math.cos(a);lz-=arg*Math.sin(a);pp=a;}
       else if(anim==='leg'){const a=Math.sin(e.walk)*.55*Math.sign(arg),hl=Math.abs(arg)===1?.25:Math.abs(arg);ly-=hl*Math.cos(a);lz-=hl*Math.sin(a);pp=a;}
       box(e.x+cyw*lx+syw*lz,ly+bob+e.yOff,e.z-syw*lx+cyw*lz,sx,sy,sz,e.yaw+py,pp,pr,C(c),unlit?null:(em||CEm(c,.24)),unlit?-1:TILE.grit,.5,!!unlit,MESH[shp||'b']);}}
-  gl.uniform1f(U.uRim,0);
+  gl.uniform1f(U.uRim,0);if(!IB.tried)ibInit();IB.rec=!!IB.p;
   for(const e of G.enemies){if(e.dead||e.t==='boss'||e.hp>=e.max||e.spawnT>0)continue;const f=clamp(e.hp/e.max,0,1),hy=e.yOff+e.h+.4+(e.t==='spitter'?.35+Math.sin(G.time*2.4+e.seed)*.22:0);
     box(e.x,hy,e.z,1,.1,.02,P.yaw,0,0,C('#1a0808'),null,-1,1,true);
     const sft=-(1-f)/2;box(e.x+rx*sft+tx,hy,e.z+rz*sft+tz,f,.1,.02,P.yaw,0,0,C('#ff3a3a'),null,-1,1,true);}
@@ -3583,7 +3624,7 @@ function render(){
     for(let pass=0;pass<2;pass++){let prev=a,mid=null;for(let i=1;i<=n;i++){const t=i/n,j=i===n?0:J*Math.sin(t*Math.PI);const p=[a[0]+(b[0]-a[0])*t+rnd(-j,j),a[1]+(b[1]-a[1])*t+rnd(-j,j),a[2]+(b[2]-a[2])*t+rnd(-j,j)];
       seg(prev,p,.08*k+.03,C('#1fd8c0'),false);seg(prev,p,.025+.015*k,C('#e8fffb'),false);if(i===4)mid=p;prev=p;}
       if(mid&&pass===0&&Math.random()<.5){let q=mid;for(let i=0;i<3;i++){const p2=[q[0]+rnd(-.7,.7),q[1]+rnd(-.8,.2),q[2]+rnd(-.7,.7)];seg(q,p2,.05,C(flk()?'#7ffff0':'#ffffff'),false);q=p2;}}}}
-  rfBoltDraw();drawRiftPortals();if(typeof ffxDraw==='function')ffxDraw();
+  ibFlush();rfBoltDraw();drawRiftPortals();if(typeof ffxDraw==='function')ffxDraw();
   if(G.state==='play'||G.state==='pause'){gl.clear(gl.DEPTH_BUFFER_BIT);
   if(ARMS.dbg){const d=ARMS.dbg,Rd=rotM(d.yaw,d.pitch,0),o=mv3(Rd,[0,0,d.dist]),tg=[cx+d.tg[0],cy+d.tg[1],cz+d.tg[2]];gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);setCamera(tg[0]+o[0],tg[1]+o[1],tg[2]+o[2],Rd,40);}
   drawViewmodel(cx,cy,cz,Rcam);}
@@ -3591,6 +3632,8 @@ function render(){
 }
 
 /* ================= UI ================= */
+(()=>{const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');if(!d||!d.set)return;Object.defineProperty(Node.prototype,'textContent',{get:d.get,configurable:true,enumerable:d.enumerable,
+  set(v){const f=this.firstChild;if(v!=null&&f&&f===this.lastChild&&f.nodeType===3&&f.data===String(v))return;d.set.call(this,v);}});})();
 const ov=$('overlay');
 function show(h,keep,mode){ov.className=mode||'';ov.innerHTML=h;ov.classList.remove('hidden');if(!keep)gpIdx=0;if(PAD.connected)menuNav(0,0,false,false);else ov.querySelectorAll('.gpf').forEach(e=>e.classList.remove('gpf'));}
 function hide(){ov.classList.add('hidden');ov.innerHTML='';}
@@ -3608,7 +3651,7 @@ function shatterPop(){const h=$('hud');const d=document.createElement('div');d.c
 function roomIntro(){if(G.room>=BOSS_ROOM)return;bigBanner({kick:'ROOM '+G.room+' OF '+BOSS_ROOM,t:RNAMES[G.room]||('ROOM '+G.room),sub:RSUBS[G.room]||'',cls:'mid',dur:3.2});}
 function bossIntro(){$('lbx').classList.add('on');setTimeout(()=>$('lbx').classList.remove('on'),3400);sfx('bintro');
   bigBanner({kick:'THE FINAL ROOM',t:'THE CREATURE',sub:"Thief of the World Tree's light",cls:'big',c:'#ff4a5e',hc:'#ffd8dc',sc:'#e8b8be',wash:'rgba(20,0,4,.75)',dur:3.4});}
-function portalMark(){const m=$('pmk');if(!G.portal||G.state!=='play'||!G.cleared){m.style.display='none';return;}const r=canvas.getBoundingClientRect(),W=r.width,H=r.height,p=G.portal,wy=(p.y||0)+3.2;
+function portalMark(){const m=$('pmk');if(!G.portal||G.state!=='play'||!G.cleared){m.style.display='none';return;}const W=innerWidth,H=innerHeight,p=G.portal,wy=(p.y||0)+3.2;
   const cx=VP[0]*p.x+VP[4]*wy+VP[8]*p.z+VP[12],cy=VP[1]*p.x+VP[5]*wy+VP[9]*p.z+VP[13],cw=VP[3]*p.x+VP[7]*wy+VP[11]*p.z+VP[15];
   let sx,sy;if(cw>.1){sx=(cx/cw*.5+.5)*W;sy=(1-(cy/cw*.5+.5))*H;}else{sx=cx<0?W*.9:W*.1;sy=H*.5;}
   const mg=60;sx=clamp(sx,mg,W-mg);sy=clamp(sy,mg+40,H-180);const dist=Math.round(Math.hypot(p.x-P.x,p.z-P.z));
@@ -3636,7 +3679,7 @@ const ICO={heal:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stro
   bomb:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="22" r="10"/><path d="M20 22l4-4M26 10l3-4M30 14l4-1M24 8l0-4"/><circle cx="20" cy="22" r="4" fill="currentColor" stroke="none"/></svg>',
   ember:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l3 6v16h-6V10z"/><path d="M12 27h16M20 27v6M17 36h6"/><path d="M8 20c2-4 0-7 3-10M32 20c-2-4 0-7-3-10" stroke-width="1.8"/></svg>'};
 function hudA(s){
-  const hf=clamp(P.hp/s.maxHp,0,1);$('hpAf').style.width=hf*100+'%';hpG=Math.max(hf,hpG-(1/60)*.35);if(hpG<hf)hpG=hf;$('hpAg').style.width=hpG*100+'%';
+  const hf=clamp(P.hp/s.maxHp,0,1);$('hpAf').style.width=hf*100+'%';hpG=Math.max(hf,hpG-(G.rdt||1/60)*.35);if(hpG<hf)hpG=hf;$('hpAg').style.width=hpG*100+'%';
   $('hpAt').textContent=Math.ceil(P.hp)+' / '+s.maxHp;$('hpA').classList.toggle('low',hf<.25);
   {const jm=G.overheat>0,f=(G.heat||0)/HEATMAX,m=$('mhA');m.classList.toggle('jam',jm);m.classList.toggle('warn',!jm&&f>.75&&flk());$('mhAf').style.width=(jm?100:f*100)+'%';
    const l=$('mhAl');l.textContent=jm?(G.vented?'VENTING':'MISFIRE · R VENT'):'MANA HEAT';l.classList.toggle('on',jm||f>.05);}
@@ -3655,11 +3698,11 @@ function hudA(s){
   {const us=$('dA').querySelectorAll('u');for(let i=0;i<us.length;i++){const f=i<P.dashCh?1:i===P.dashCh?P.dashCd/s.dashCd:0;us[i].firstChild.style.width=clamp(f,0,1)*100+'%';}}
   for(const c of document.querySelectorAll('#abA .cell.pop'))if(!c._pt)c._pt=setTimeout(()=>{c.classList.remove('pop');c._pt=0;},260);
   // enemy under the reticle: name + health above the crosshair
-  let best=null,bw=1e9;if(G.state==='play'){const r=canvas.getBoundingClientRect(),W=r.width,H=r.height;
+  let best=null,bw=1e9;if(G.state==='play'){const W=innerWidth,H=innerHeight;
     for(const e of G.enemies){if(e.dead||e.t==='boss'||e.hp<=0)continue;const wy=(e.yOff||0)+e.h*.55;
       const cx=VP[0]*e.x+VP[4]*wy+VP[8]*e.z+VP[12],cy=VP[1]*e.x+VP[5]*wy+VP[9]*e.z+VP[13],cw=VP[3]*e.x+VP[7]*wy+VP[11]*e.z+VP[15];if(cw<.5||cw>60)continue;
       const dx=Math.abs(cx/cw)*W*.5,dy=Math.abs(cy/cw)*H*.5,hw=(e.r+.3)/cw*H*.5,hh=(e.h*.55+.2)/cw*H*.5;if(dx<hw&&dy<hh&&cw<bw){bw=cw;best=e;}}}
-  if(best){tgE=best;tgT=.5;}else tgT-=1/60;const show=tgE&&tgT>0&&!tgE.dead&&tgE.hp>0;$('tgA').classList.toggle('on',!!show);
+  if(best){tgE=best;tgT=.5;}else tgT-=(G.rdt||1/60);const show=tgE&&tgT>0&&!tgE.dead&&tgE.hp>0;$('tgA').classList.toggle('on',!!show);
   if(tgE&&show){$('tgAn').textContent=tgE.club?'CLUB GOBLIN':TGN[tgE.t]||'';$('tgAf').style.width=clamp(tgE.hp/tgE.max,0,1)*100+'%';}}
 function hud(){const s=S(),w=curW(),a=G.ammo[w.id];
   $('hpfill').style.width=clamp(P.hp/s.maxHp*100,0,100)+'%';$('hptxt').textContent=Math.ceil(P.hp)+' / '+s.maxHp;
@@ -3784,7 +3827,7 @@ const SDEF=[
  ['controls','CONTROLLER','_padLn','Map right stick + triggers','act',[['LEARN','padLearnToggle()'],['RESET','padMapReset()']],'For GENERIC controllers. Press LEARN, then follow the prompts: push the right stick up, then right, then squeeze the right trigger, then the left. Saved for this controller in this browser. RESET goes back to automatic.'],
  ['controls','CONTROLLER','_padDbg','Controller test','dbg',null,'Live readout of the controller the game is reading. Use it to check every button and stick registers.'],
  ['video','SCREEN','res','Pixel resolution','seg',[['CHUNKY','CHUNKY'],['MEDIUM','MEDIUM'],['SHARP','SHARP']],'How many pixels the 3D world renders at. Chunky is the most retro and the fastest.'],
- ['video','SCREEN','crtOn','CRT filter','seg',OF,'Scanlines, a slight colour fringe and a soft vignette over the whole screen, like an old tube monitor.'],
+ ['video','SCREEN','fps','Show FPS','seg',OF,'Small frame-rate counter in the top-right corner: average FPS and the slowest frame of the last half second.'],['video','SCREEN','crtOn','CRT filter','seg',OF,'Scanlines, a slight colour fringe and a soft vignette over the whole screen, like an old tube monitor.'],
  ['video','SCREEN','crt','CRT strength','rng',[0,1,'%'],'How strong the CRT effect is.'],
  ['video','MODELS','gobHD','Enemy models','seg',[[false,'CLASSIC'],[true,'HD']],'HD uses the detailed animated models. Classic uses the original voxel enemies.'],
  ['video','MODELS','gobGrit','Model grit','seg',[[0,'0%'],[.35,'35%'],[.7,'70%']],'Painted grime and wear layered over the HD textures.'],
@@ -4002,7 +4045,7 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;firing=false;P.adsHeld=false;});
 
 /* ================= settings ================= */
-const SET={aim:1,adsToggle:false,sens:1,padSens:1,invertY:false,shake:1,calm:false,assist:true,crtOn:true,crt:.05,res:'SHARP',allGuns:false,dmgNums:true,samples:true,vol:1,amb:.6,mus:.6,gobHD:true,gobGrit:.35,gobPix:512,tracers:true,stats:true};
+const SET={aim:1,adsToggle:false,sens:1,padSens:1,invertY:false,shake:1,calm:false,assist:true,crtOn:true,crt:.05,res:'SHARP',allGuns:false,dmgNums:true,samples:true,vol:1,amb:.6,mus:.6,gobHD:true,gobGrit:.35,gobPix:512,tracers:true,stats:true,fps:false};
 try{const sv=JSON.parse(localStorage.getItem('rogueproto.settings')||'{}');for(const k in SET)if(k in sv)SET[k]=sv[k];if(!('aim' in sv)&&sv.assist===false)SET.aim=0;if(typeof SET.shake==='boolean')SET.shake=SET.shake?1:0;}catch(e){}
 function saveSet(){try{localStorage.setItem('rogueproto.settings',JSON.stringify(SET));}catch(e){}applyCrt();}
 function cycleSet(k,L){SET[k]=L[(L.indexOf(SET[k])+1)%L.length];saveSet();settingsScreen(G.setBack,true);}
@@ -4312,12 +4355,13 @@ function gobDeathLoad(){if(GDS.busy||!AC)return;GDS.busy=1;try{const u=Uint8Arra
 function gobDeathSfx(px,pz){if(!AC||!GDS.buf)return false;const vk=vgSlot('gdeath');if(!vk)return true;try{const s=AC.createBufferSource(),g=AC.createGain(),dx=px-P.x,dz=pz-P.z,d=Math.hypot(dx,dz);s.buffer=GDS.buf;
   g.gain.value=clamp(1.15-d/45,.3,1)*.9*vk;s.connect(g);if(AC.createStereoPanner){const pn=AC.createStereoPanner(),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);pn.pan.value=d>.01?clamp((dx*rx+dz*rz)/d*.85,-1,1):0;g.connect(pn);pn.connect(AC.mg);}else g.connect(AC.mg);
   s.playbackRate.value=rnd(.95,1.05);s.start();return true;}catch(e){return false;}}
+const NZB={i:0};function nzBuf(n){const L=NZB[n]||(NZB[n]=[]);if(L.length<4){const b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);L.push(b);return b;}NZB.i=(NZB.i+1)%4;return L[NZB.i];}
 function sfx(t,px,pz){if(!AC)return;if(!GDS.busy)gobDeathLoad();if((t==='shoot'||t==='shootads')&&AC){RT.n++;RT.t=AC.currentTime;}const M=SMAP[t];if(M){const ok=sbEvent(M,px,pz);if(ok&&!M.layer)return;t=M.fb||t;}try{const now=AC.currentTime;let out=AC.mg;
   if(px!==undefined&&AC.createStereoPanner){const dx=px-P.x,dz=pz-P.z,d=Math.hypot(dx,dz),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw),pan=d>.01?(dx*rx+dz*rz)/d:0;
     const pn=AC.createStereoPanner(),gg=AC.createGain();pn.pan.value=clamp(pan*.85,-1,1);gg.gain.value=clamp(1.15-d/45,.3,1);pn.connect(gg);gg.connect(AC.mg);out=pn;}
   const tone=(type,f0,f1,dur,vol,dl)=>{const st=now+(dl||0),o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,st);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),st+dur);
     g.gain.setValueAtTime(vol,st);g.gain.exponentialRampToValueAtTime(.001,st+dur);o.connect(g);g.connect(out);o.start(st);o.stop(st+dur+.02);};
-  const noise=(dur,vol,fq,dl)=>{const st=now+(dl||0),n=Math.floor(AC.sampleRate*dur),buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const noise=(dur,vol,fq,dl)=>{const st=now+(dl||0),n=Math.floor(AC.sampleRate*dur),buf=nzBuf(n);
     const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=fq;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(out);s.start(st);};
   switch(t){
     case'shoot':noise(.07,.2,2800);tone('square',220,80,.06,.05);break;
@@ -4475,13 +4519,18 @@ function drawEditor(){const m=E.map,T=C('#6fd8d0'),Y=C('#ffd14a'),pul=.6+.4*Math
 
 /* ================= boot ================= */
 let last=performance.now();
+const PREW=[()=>{if(!WR.tried)wrLoad();},()=>{if(!SL.tried)slLoad();},()=>{if(!SK.tried)skLoad();},()=>{if(!ORC.tried)orcLoad();},()=>{if(!CLUB.tried)clubLoad();},()=>{if(!MON.tried)monLoad();},()=>{if(!IB.tried)ibInit();}];let prewT=0;
+function prewTick(){if(!PREW.length||G.state==='play'||G.state==='edit')return;if(++prewT<20)return;prewT=0;const f=PREW.shift();try{f();}catch(err){console.error(err);}}
+let last0=0;const FPSM={n:0,s:0,mx:0,t0:0,el:null};function fpsTick(now,ms){if(!SET.fps){if(FPSM.el)FPSM.el.style.display='none';return;}
+  if(!FPSM.el){const d=document.createElement('div');d.style.cssText='position:fixed;top:6px;right:8px;z-index:99;font:600 12px ui-monospace,Menlo,monospace;color:#8ff6ff;background:rgba(0,8,10,.55);padding:2px 6px;border-radius:3px;pointer-events:none';document.body.appendChild(d);FPSM.el=d;}
+  FPSM.el.style.display='';FPSM.n++;FPSM.s+=ms;if(ms>FPSM.mx)FPSM.mx=ms;if(now-FPSM.t0>=500){if(FPSM.n)FPSM.el.textContent=Math.round(1000*FPSM.n/Math.max(1,FPSM.s))+' FPS · '+FPSM.mx.toFixed(1)+' ms';FPSM.t0=now;FPSM.n=FPSM.s=FPSM.mx=0;}}
 function frame(now){requestAnimationFrame(frame);document.body.classList.toggle('playing',G.state==='play');const dt=Math.min(.033,(now-last)/1000);last=now;
-  pollPad(dt);
-  if(G.state==='play'){let sdt=dt;if(G.stopT>0){G.stopT-=dt;sdt=dt*.05;}update(sdt);}
+  G.fdt=0;G.rdt=dt;fpsTick(now,now-last0);last0=now;pollPad(dt);
+  if(G.state==='play'){let sdt=dt;if(G.stopT>0){G.stopT-=dt;sdt=dt*.05;}update(sdt);G.fdt=sdt;}
   else if(G.state==='title'){P.yaw+=dt*.12;G.time+=dt;}
   else if(G.state==='edit')edUpdate(dt);
   P.shake=Math.max(0,P.shake-dt*1.4);
-  render();if(G.state==='play'||G.state==='pause')hud();padUiTick();try{musTick();}catch(e){}try{jamTick();}catch(e){}}
+  render();prewTick();if(G.state==='play'||G.state==='pause')hud();padUiTick();try{musTick();}catch(e){}try{jamTick();}catch(e){}}
 // teal arcane steam + sparks off the gun (screen space, over the barrel): heavy while misfired, light wisps above 75% heat
 function steamPuff(n){const el=$('jsteam');if(!el)return;for(let k=0;k<n;k++){const i=document.createElement('i');i.style.left=rnd(55,76)+'%';i.style.top=rnd(70,94)+'%';i.style.setProperty('--dx',rnd(-7,7)+'vh');
   i.style.animationDuration=rnd(1.1,1.7)+'s';el.appendChild(i);setTimeout(()=>i.remove(),1800);}}
@@ -4564,7 +4613,7 @@ if(CQA.on){requestAnimationFrame(cqaFrame);
 
 <script>
 // ---- What's New popup ----
-const WN_NOTES=[{"t": "2026-11-29T19:10-06:00", "tag": "ELF BLADE", "text": "Elf Blade grip fixed: the gauntlet's fingers now wrap tight around the handle, and the hand sits lower so the sword fills the view.", "pop": true}, {"t": "2026-11-29T18:45-06:00", "tag": "RIFLE", "text": "Auto rifle aimed fire now spins up: it starts slow and builds to a rapid stream, hitting a little harder and kicking harder as it speeds up.", "pop": true}, {"t": "2026-11-29T18:45-06:00", "tag": "RIFLE", "text": "Rifle iron sights replaced by a crackling arcane ring that glows red, yellow or blue to match your element and lights up the gun. Screen edges glow blue while aiming.", "pop": true}, {"t": "2026-11-29T17:55-06:00", "tag": "PICKUPS", "text": "Item magnet: ammo and health fly to you from farther away and get picked up automatically.", "pop": true}, {"t": "2026-11-29T17:40-06:00", "tag": "ENEMIES", "text": "Orc Berserker now rips boulders out of the ground and hurls them at you: always once at half health, and whenever you keep your distance. Watch for the red ring.", "pop": true}, {"t": "2026-11-29T17:40-06:00", "tag": "ENEMIES", "text": "Orc Berserker is faster on his feet, runs you down from range, leaps up to 24m at you, and swings faster with more reach.", "pop": true}, {"t": "2026-11-29T17:30-06:00", "tag": "LEGENDS", "text": "Hero names can now be up to 15 characters.", "pop": true}, {"t": "2026-11-29T16:15-06:00", "tag": "BOSS", "text": "THE CREATURE can no longer be frozen, slowed or staggered. Frost, fire and other effects still hurt him and show on him.", "pop": true}, {"t": "2026-11-28T18:30-06:00", "tag": "ENEMIES", "text": "Risen Dead now rise in a strike of blue lightning instead of vines.", "pop": true}, {"t": "2026-11-28T18:25-06:00", "tag": "SAWED-OFF", "text": "Aim the Sawed-Off to lob a lit bomb with an arc guide and landing circle. Uses both shells, 10s cooldown.", "pop": true}, {"t": "2026-11-28T18:05-06:00", "tag": "BOSS", "text": "THE CREATURE is 40% bigger, with longer reach, heavier steps and a higher flight.", "pop": true}, {"t": "2026-11-28T09:40-06:00", "tag": "APP", "text": "Install Cousin Quest as an app: use the install button in Chrome's address bar, or File > Add to Dock in Safari.", "pop": true}, {"t": "2026-11-28T08:35-06:00", "tag": "ENEMIES", "text": "Orc Berserker: new 2-hit swipe, spin sweep, double-fist smash and berserk punch flurry, plus a scream, a taunt and three deaths.", "pop": true}, {"t": "2026-11-28T08:35-06:00", "tag": "ENEMIES", "text": "Orc Berserker can no longer be frozen or staggered, and his animations blend more smoothly.", "pop": true}, {"t": "2026-11-28T08:30-06:00", "tag": "PATCH NOTES", "text": "A What's New popup after your first boon, and a Patch Notes page on the main menu with every update by day.", "pop": true}, {"t": "2026-11-28T08:02-06:00", "tag": "VERSION", "text": "The game's version number now shows on the title screen.", "pop": false}, {"t": "2026-11-27T23:15-06:00", "tag": "BOSS", "text": "The Creature now fights in three phases. In the last one he grows wings and attacks from the air.", "pop": true}, {"t": "2026-11-27T23:15-06:00", "tag": "BOSS", "text": "His health bar is split into three segments. Each break adds new attacks and makes him more aggressive.", "pop": false}, {"t": "2026-11-27T23:13-06:00", "tag": "FOREST", "text": "Forest rooms are open now, with a giant World Tree on the skyline.", "pop": true}, {"t": "2026-11-27T23:13-06:00", "tag": "FOREST", "text": "Rooms grow with the number of enemies, with less clutter in the early rooms.", "pop": true}, {"t": "2026-11-27T23:13-06:00", "tag": "ENEMIES", "text": "Enemies are easier to spot against the forest.", "pop": true}, {"t": "2026-11-27T23:13-06:00", "tag": "VIDEO", "text": "New default video settings: sharper image, HD enemy models, light CRT effect.", "pop": false}, {"t": "2026-11-27T23:05-06:00", "tag": "SPELLS", "text": "Elemental effects on enemies are subtler, so you can still see who you are hitting.", "pop": true}, {"t": "2026-11-27T22:08-06:00", "tag": "CONTROLLER", "text": "Settings sliders work on the controller: A to grab, left and right to adjust, B to cancel.", "pop": false}, {"t": "2026-11-27T21:57-06:00", "tag": "ORC", "text": "The Orc Berserker hits harder and takes more to bring down.", "pop": true}, {"t": "2026-11-27T21:48-06:00", "tag": "PORTALS", "text": "Walking into any part of the exit portal now takes you through.", "pop": false}, {"t": "2026-11-27T14:06-06:00", "tag": "CONTROLLER", "text": "LB dashes and RB throws the Arcane Bomb. Y or D-pad right switches weapons.", "pop": true}, {"t": "2026-11-27T11:17-06:00", "tag": "CONTROLLER", "text": "Controllers reconnect properly, and more controller types work.", "pop": false}, {"t": "2026-11-27T10:12-06:00", "tag": "STATS", "text": "Anonymous playtest stats help tune the game. You can turn them off in Settings › Gameplay.", "pop": false}, {"t": "2026-11-27T10:01-06:00", "tag": "ENEMIES", "text": "New heavy enemy: the Orc Berserker.", "pop": false}, {"t": "2026-11-27T09:36-06:00", "tag": "CONTROLLER", "text": "Aim assist on the controller, and menus can be navigated with the pad.", "pop": false}, {"t": "2026-11-27T09:30-06:00", "tag": "ARMS", "text": "New armored first-person arms.", "pop": false}, {"t": "2026-11-26T23:27-06:00", "tag": "HAND CANNON", "text": "Hand cannon reload swaps the cylinder and is faster. Aiming zooms in more.", "pop": false}, {"t": "2026-11-26T23:18-06:00", "tag": "LEGENDS", "text": "Hall of Legends is online, shared across every player and device.", "pop": false}, {"t": "2026-11-26T23:17-06:00", "tag": "WEAPONS", "text": "Hand cannon and sawed-off are semi-auto.", "pop": false}, {"t": "2026-11-26T23:01-06:00", "tag": "HAND CANNON", "text": "New hand cannon model with iron-sight aiming.", "pop": false}, {"t": "2026-11-26T22:43-06:00", "tag": "EMBERFALL", "text": "Emberfall is now the Obsidian Fang.", "pop": false}, {"t": "2026-11-26T22:34-06:00", "tag": "ENEMIES", "text": "The Rot Slime replaces the Rot Bloater.", "pop": false}, {"t": "2026-11-26T22:32-06:00", "tag": "BOONS", "text": "Arcane Volley is the dash boon: dashing fires homing teal missiles.", "pop": false}, {"t": "2026-11-26T21:38-06:00", "tag": "FIRE", "text": "New fire effects: braziers, blue wraith fireballs, red Creature fireballs.", "pop": false}, {"t": "2026-11-26T21:21-06:00", "tag": "PORTALS", "text": "New swirling rift portals, and a bigger exit portal.", "pop": false}, {"t": "2026-11-26T20:37-06:00", "tag": "PICKUPS", "text": "New medkit and ammo pickups, plus a reticle for each weapon.", "pop": false}, {"t": "2026-11-26T20:23-06:00", "tag": "HEROES", "text": "Pick your hero before a run. Each hero keeps stats and run history, ranked in the Hall of Legends.", "pop": false}, {"t": "2026-11-26T19:43-06:00", "tag": "UI", "text": "New main menu, settings, boon cards and in-game banners. The boss is now The Creature.", "pop": false}, {"t": "2026-11-26T19:16-06:00", "tag": "NAME", "text": "The game is now called Cousin Quest.", "pop": false}, {"t": "2026-11-26T18:47-06:00", "tag": "CONTROLLER", "text": "Xbox controller fix for Chrome on Windows.", "pop": false}, {"t": "2026-11-26T15:15-06:00", "tag": "WEAPONS", "text": "New melee weapon: the Elf Blade.", "pop": false}, {"t": "2026-11-26T14:13-06:00", "tag": "HUD", "text": "New HUD: health bar, Mana Heat, ability cells, enemy names.", "pop": false}, {"t": "2026-11-26T13:59-06:00", "tag": "SPELLS", "text": "Elemental effects: fire, frost and arcane chain lightning.", "pop": false}, {"t": "2026-11-26T13:54-06:00", "tag": "PORTALS", "text": "Monsters arrive through rift portals.", "pop": false}, {"t": "2026-11-26T13:47-06:00", "tag": "MANA", "text": "Overheating your mana causes a misfire. Press R to vent.", "pop": false}, {"t": "2026-11-26T13:34-06:00", "tag": "SPELLS", "text": "Arcane Bomb: a thrown burst of teal fire on G.", "pop": false}, {"t": "2026-11-26T13:17-06:00", "tag": "SPELLS", "text": "Mending Light: a left-hand heal spell on F.", "pop": false}, {"t": "2026-11-26T07:38-06:00", "tag": "MUSIC", "text": "Adaptive dark-fantasy music.", "pop": false}, {"t": "2026-11-23T17:57-06:00", "tag": "BOSS", "text": "New boss monster model.", "pop": false}, {"t": "2026-11-23T17:47-06:00", "tag": "WEAPONS", "text": "Sawed-off hits harder, with a stronger double blast.", "pop": false}, {"t": "2026-11-23T11:17-06:00", "tag": "ENEMIES", "text": "HD skeletons and zombie hordes, with smoother performance.", "pop": false}, {"t": "2026-11-23T11:17-06:00", "tag": "ROOMS", "text": "Room select on the main menu.", "pop": false}, {"t": "2026-11-22T17:44-06:00", "tag": "WEAPONS", "text": "Sawed-off buff: more damage, spread and range.", "pop": false}, {"t": "2026-11-22T15:01-06:00", "tag": "ENEMIES", "text": "Wraiths have a death animation and their bodies stay for the room.", "pop": false}, {"t": "2026-11-22T14:39-06:00", "tag": "ENEMIES", "text": "New HD wraith.", "pop": false}, {"t": "2026-11-22T13:50-06:00", "tag": "RIFLE", "text": "Auto rifle reload, fire and draw animations.", "pop": false}, {"t": "2026-11-22T12:52-06:00", "tag": "LAUNCH", "text": "First playtest build goes up on the website.", "pop": false}].map(e=>Object.assign({ms:Date.parse(e.t),day:e.t.slice(0,10)},e)).sort((a,b)=>b.ms-a.ms);
+const WN_NOTES=[{"t": "2026-11-29T20:10-06:00", "tag": "PERFORMANCE", "text": "Big frame-rate boost: fights with lots of enemies and effects run much smoother, with no stutter when a new enemy type first appears.", "pop": true}, {"t": "2026-11-29T20:09-06:00", "tag": "SETTINGS", "text": "New Show FPS option under Settings > Video puts a small frame-rate counter in the corner.", "pop": false}, {"t": "2026-11-29T20:08-06:00", "tag": "FX", "text": "Rift and storm lightning now lasts the right amount of time on high refresh rate screens and freezes while paused.", "pop": false}, {"t": "2026-11-29T19:10-06:00", "tag": "ELF BLADE", "text": "Elf Blade grip fixed: the gauntlet's fingers now wrap tight around the handle, and the hand sits lower so the sword fills the view.", "pop": true}, {"t": "2026-11-29T18:45-06:00", "tag": "RIFLE", "text": "Auto rifle aimed fire now spins up: it starts slow and builds to a rapid stream, hitting a little harder and kicking harder as it speeds up.", "pop": true}, {"t": "2026-11-29T18:45-06:00", "tag": "RIFLE", "text": "Rifle iron sights replaced by a crackling arcane ring that glows red, yellow or blue to match your element and lights up the gun. Screen edges glow blue while aiming.", "pop": true}, {"t": "2026-11-29T17:55-06:00", "tag": "PICKUPS", "text": "Item magnet: ammo and health fly to you from farther away and get picked up automatically.", "pop": true}, {"t": "2026-11-29T17:40-06:00", "tag": "ENEMIES", "text": "Orc Berserker now rips boulders out of the ground and hurls them at you: always once at half health, and whenever you keep your distance. Watch for the red ring.", "pop": true}, {"t": "2026-11-29T17:40-06:00", "tag": "ENEMIES", "text": "Orc Berserker is faster on his feet, runs you down from range, leaps up to 24m at you, and swings faster with more reach.", "pop": true}, {"t": "2026-11-29T17:30-06:00", "tag": "LEGENDS", "text": "Hero names can now be up to 15 characters.", "pop": true}, {"t": "2026-11-29T16:15-06:00", "tag": "BOSS", "text": "THE CREATURE can no longer be frozen, slowed or staggered. Frost, fire and other effects still hurt him and show on him.", "pop": true}, {"t": "2026-11-28T18:30-06:00", "tag": "ENEMIES", "text": "Risen Dead now rise in a strike of blue lightning instead of vines.", "pop": true}, {"t": "2026-11-28T18:25-06:00", "tag": "SAWED-OFF", "text": "Aim the Sawed-Off to lob a lit bomb with an arc guide and landing circle. Uses both shells, 10s cooldown.", "pop": true}, {"t": "2026-11-28T18:05-06:00", "tag": "BOSS", "text": "THE CREATURE is 40% bigger, with longer reach, heavier steps and a higher flight.", "pop": true}, {"t": "2026-11-28T09:40-06:00", "tag": "APP", "text": "Install Cousin Quest as an app: use the install button in Chrome's address bar, or File > Add to Dock in Safari.", "pop": true}, {"t": "2026-11-28T08:35-06:00", "tag": "ENEMIES", "text": "Orc Berserker: new 2-hit swipe, spin sweep, double-fist smash and berserk punch flurry, plus a scream, a taunt and three deaths.", "pop": true}, {"t": "2026-11-28T08:35-06:00", "tag": "ENEMIES", "text": "Orc Berserker can no longer be frozen or staggered, and his animations blend more smoothly.", "pop": true}, {"t": "2026-11-28T08:30-06:00", "tag": "PATCH NOTES", "text": "A What's New popup after your first boon, and a Patch Notes page on the main menu with every update by day.", "pop": true}, {"t": "2026-11-28T08:02-06:00", "tag": "VERSION", "text": "The game's version number now shows on the title screen.", "pop": false}, {"t": "2026-11-27T23:15-06:00", "tag": "BOSS", "text": "The Creature now fights in three phases. In the last one he grows wings and attacks from the air.", "pop": true}, {"t": "2026-11-27T23:15-06:00", "tag": "BOSS", "text": "His health bar is split into three segments. Each break adds new attacks and makes him more aggressive.", "pop": false}, {"t": "2026-11-27T23:13-06:00", "tag": "FOREST", "text": "Forest rooms are open now, with a giant World Tree on the skyline.", "pop": true}, {"t": "2026-11-27T23:13-06:00", "tag": "FOREST", "text": "Rooms grow with the number of enemies, with less clutter in the early rooms.", "pop": true}, {"t": "2026-11-27T23:13-06:00", "tag": "ENEMIES", "text": "Enemies are easier to spot against the forest.", "pop": true}, {"t": "2026-11-27T23:13-06:00", "tag": "VIDEO", "text": "New default video settings: sharper image, HD enemy models, light CRT effect.", "pop": false}, {"t": "2026-11-27T23:05-06:00", "tag": "SPELLS", "text": "Elemental effects on enemies are subtler, so you can still see who you are hitting.", "pop": true}, {"t": "2026-11-27T22:08-06:00", "tag": "CONTROLLER", "text": "Settings sliders work on the controller: A to grab, left and right to adjust, B to cancel.", "pop": false}, {"t": "2026-11-27T21:57-06:00", "tag": "ORC", "text": "The Orc Berserker hits harder and takes more to bring down.", "pop": true}, {"t": "2026-11-27T21:48-06:00", "tag": "PORTALS", "text": "Walking into any part of the exit portal now takes you through.", "pop": false}, {"t": "2026-11-27T14:06-06:00", "tag": "CONTROLLER", "text": "LB dashes and RB throws the Arcane Bomb. Y or D-pad right switches weapons.", "pop": true}, {"t": "2026-11-27T11:17-06:00", "tag": "CONTROLLER", "text": "Controllers reconnect properly, and more controller types work.", "pop": false}, {"t": "2026-11-27T10:12-06:00", "tag": "STATS", "text": "Anonymous playtest stats help tune the game. You can turn them off in Settings › Gameplay.", "pop": false}, {"t": "2026-11-27T10:01-06:00", "tag": "ENEMIES", "text": "New heavy enemy: the Orc Berserker.", "pop": false}, {"t": "2026-11-27T09:36-06:00", "tag": "CONTROLLER", "text": "Aim assist on the controller, and menus can be navigated with the pad.", "pop": false}, {"t": "2026-11-27T09:30-06:00", "tag": "ARMS", "text": "New armored first-person arms.", "pop": false}, {"t": "2026-11-26T23:27-06:00", "tag": "HAND CANNON", "text": "Hand cannon reload swaps the cylinder and is faster. Aiming zooms in more.", "pop": false}, {"t": "2026-11-26T23:18-06:00", "tag": "LEGENDS", "text": "Hall of Legends is online, shared across every player and device.", "pop": false}, {"t": "2026-11-26T23:17-06:00", "tag": "WEAPONS", "text": "Hand cannon and sawed-off are semi-auto.", "pop": false}, {"t": "2026-11-26T23:01-06:00", "tag": "HAND CANNON", "text": "New hand cannon model with iron-sight aiming.", "pop": false}, {"t": "2026-11-26T22:43-06:00", "tag": "EMBERFALL", "text": "Emberfall is now the Obsidian Fang.", "pop": false}, {"t": "2026-11-26T22:34-06:00", "tag": "ENEMIES", "text": "The Rot Slime replaces the Rot Bloater.", "pop": false}, {"t": "2026-11-26T22:32-06:00", "tag": "BOONS", "text": "Arcane Volley is the dash boon: dashing fires homing teal missiles.", "pop": false}, {"t": "2026-11-26T21:38-06:00", "tag": "FIRE", "text": "New fire effects: braziers, blue wraith fireballs, red Creature fireballs.", "pop": false}, {"t": "2026-11-26T21:21-06:00", "tag": "PORTALS", "text": "New swirling rift portals, and a bigger exit portal.", "pop": false}, {"t": "2026-11-26T20:37-06:00", "tag": "PICKUPS", "text": "New medkit and ammo pickups, plus a reticle for each weapon.", "pop": false}, {"t": "2026-11-26T20:23-06:00", "tag": "HEROES", "text": "Pick your hero before a run. Each hero keeps stats and run history, ranked in the Hall of Legends.", "pop": false}, {"t": "2026-11-26T19:43-06:00", "tag": "UI", "text": "New main menu, settings, boon cards and in-game banners. The boss is now The Creature.", "pop": false}, {"t": "2026-11-26T19:16-06:00", "tag": "NAME", "text": "The game is now called Cousin Quest.", "pop": false}, {"t": "2026-11-26T18:47-06:00", "tag": "CONTROLLER", "text": "Xbox controller fix for Chrome on Windows.", "pop": false}, {"t": "2026-11-26T15:15-06:00", "tag": "WEAPONS", "text": "New melee weapon: the Elf Blade.", "pop": false}, {"t": "2026-11-26T14:13-06:00", "tag": "HUD", "text": "New HUD: health bar, Mana Heat, ability cells, enemy names.", "pop": false}, {"t": "2026-11-26T13:59-06:00", "tag": "SPELLS", "text": "Elemental effects: fire, frost and arcane chain lightning.", "pop": false}, {"t": "2026-11-26T13:54-06:00", "tag": "PORTALS", "text": "Monsters arrive through rift portals.", "pop": false}, {"t": "2026-11-26T13:47-06:00", "tag": "MANA", "text": "Overheating your mana causes a misfire. Press R to vent.", "pop": false}, {"t": "2026-11-26T13:34-06:00", "tag": "SPELLS", "text": "Arcane Bomb: a thrown burst of teal fire on G.", "pop": false}, {"t": "2026-11-26T13:17-06:00", "tag": "SPELLS", "text": "Mending Light: a left-hand heal spell on F.", "pop": false}, {"t": "2026-11-26T07:38-06:00", "tag": "MUSIC", "text": "Adaptive dark-fantasy music.", "pop": false}, {"t": "2026-11-23T17:57-06:00", "tag": "BOSS", "text": "New boss monster model.", "pop": false}, {"t": "2026-11-23T17:47-06:00", "tag": "WEAPONS", "text": "Sawed-off hits harder, with a stronger double blast.", "pop": false}, {"t": "2026-11-23T11:17-06:00", "tag": "ENEMIES", "text": "HD skeletons and zombie hordes, with smoother performance.", "pop": false}, {"t": "2026-11-23T11:17-06:00", "tag": "ROOMS", "text": "Room select on the main menu.", "pop": false}, {"t": "2026-11-22T17:44-06:00", "tag": "WEAPONS", "text": "Sawed-off buff: more damage, spread and range.", "pop": false}, {"t": "2026-11-22T15:01-06:00", "tag": "ENEMIES", "text": "Wraiths have a death animation and their bodies stay for the room.", "pop": false}, {"t": "2026-11-22T14:39-06:00", "tag": "ENEMIES", "text": "New HD wraith.", "pop": false}, {"t": "2026-11-22T13:50-06:00", "tag": "RIFLE", "text": "Auto rifle reload, fire and draw animations.", "pop": false}, {"t": "2026-11-22T12:52-06:00", "tag": "LAUNCH", "text": "First playtest build goes up on the website.", "pop": false}].map(e=>Object.assign({ms:Date.parse(e.t),day:e.t.slice(0,10)},e)).sort((a,b)=>b.ms-a.ms);
 const WN_KEY='cousinquest.whatsnew',WN={open:false};
 function wnRecent(){if(!WN_NOTES.length)return[];const top=WN_NOTES[0].ms;return WN_NOTES.filter(e=>e.pop&&top-e.ms<=864e5);}
 function wnVer(){const r=wnRecent();return r.length?r[0].t:'';}
