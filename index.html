@@ -530,6 +530,10 @@ body.locked{overflow:hidden}
 @media (max-width:640px){.dw-body{padding:20px 18px 28px}.dw-fields{grid-template-columns:84px minmax(0,1fr)}.copybtn{right:40px}}
 .drawer:focus{outline:none}
 
+/* V2.1 sidebar wordmark */
+.side-name{font:700 23px/1 var(--display);letter-spacing:-.025em;margin-left:8px;color:var(--ink)}
+.app.collapsed .side-head{justify-content:center}
+
 </style>
 
 </head>
@@ -565,7 +569,6 @@ body.locked{overflow:hidden}
 <div class="app" id="app">
   <aside class="side" id="side" aria-label="Site menu">
     <div class="side-head">
-      <div class="logo" aria-hidden="true">JC</div>
       <span class="side-name">Jeter Cotton</span>
       <button class="iconbtn menu-close" id="menu-close" type="button" aria-label="Close menu"><svg class="i"><use href="#i-close"/></svg></button>
       <button class="collapse" id="collapse" type="button" aria-label="Collapse menu" aria-expanded="true" title="Collapse menu"><svg class="i"><use href="#i-collapse"/></svg></button>
