@@ -103,14 +103,19 @@ svg.fill{fill:currentColor;stroke:none}
 .iconbtn.menu,.menu-close{display:none}
 #theme{overflow:hidden}
 #theme .sky{overflow:hidden}
-#theme .sun,#theme .moon{transition:transform .88s var(--ease),opacity .62s var(--ease)}
-#theme .rays{transform-origin:12px 12px;transition:transform .88s var(--ease)}
-#theme:hover .rays{transform:rotate(30deg)}
-#theme .moon{transform:translate(-5px,17px);opacity:0}
-#theme.is-dark .sun{transform:translate(5px,17px);opacity:0}
-#theme.is-dark .moon{transform:none;opacity:1}
-#theme.is-dark:hover .moon{transform:rotate(-12deg);transform-origin:12px 12px}
-#theme.instant .sun,#theme.instant .moon{transition:none}
+#theme .sky *{transform-box:view-box}
+#theme .core{fill:currentColor;stroke:none;transform-origin:12px 12px;transition:transform .62s cubic-bezier(.34,1.45,.64,1)}
+#theme .bite{transform:translate(11px,-11px);transition:transform .6s cubic-bezier(.65,0,.35,1)}
+#theme .ray{transform-origin:12px 12px;transform:rotate(var(--a)) scale(1);transition:transform .5s cubic-bezier(.34,1.5,.64,1) calc(var(--i)*28ms + .12s),opacity .3s calc(var(--i)*28ms + .12s)}
+#theme:hover .ray{transform:rotate(calc(var(--a) + 22.5deg)) scale(1.06)}
+#theme.is-dark .core{transform:scale(1.62)}
+#theme.is-dark .bite{transform:none;transition-delay:.1s}
+#theme.is-dark .ray{transform:rotate(calc(var(--a) + 60deg)) scale(.35);opacity:0;transition-delay:calc(var(--i)*18ms)}
+#theme.is-dark:hover .bite{transform:translate(-.8px,.8px)}
+#theme.instant *{transition:none!important}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.vt-out::view-transition-old(root){z-index:2}
+.vt-theme *:not(#theme):not(#theme *){transition:none!important}
 .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:10px 16px;border-radius:9px;border:1px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .25s var(--ease),box-shadow .25s,background .19s}
 .btn:hover{transform:translateY(-2px)}
 .btn-accent{background:var(--accent);color:var(--on-accent)}
@@ -600,7 +605,7 @@ body.locked{overflow:hidden}
       <div class="crumbs">Portfolio / <b id="crumb">Home</b></div>
       <div class="top-r">
         <button class="jump" id="jump" type="button" aria-label="Jump to (Command K)"><svg class="i"><use href="#i-search"/></svg><span>Jump to…</span><kbd>⌘K</kbd></button>
-        <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark mode" title="Light / dark"><svg class="i sky" viewBox="0 0 24 24"><g class="sun"><circle cx="12" cy="12" r="4"/><path class="rays" d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></g><g class="moon"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></g></svg></button>
+        <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark mode" title="Light / dark"><svg class="i sky" viewBox="0 0 24 24"><defs><mask id="theme-bite"><rect width="24" height="24" fill="#fff" stroke="none"/><circle class="bite" cx="17.6" cy="6.4" r="7" fill="#000" stroke="none"/></mask></defs><path class="ray" style="--i:0;--a:0deg" d="M12 2.2v2.1"/><path class="ray" style="--i:1;--a:45deg" d="M12 2.2v2.1"/><path class="ray" style="--i:2;--a:90deg" d="M12 2.2v2.1"/><path class="ray" style="--i:3;--a:135deg" d="M12 2.2v2.1"/><path class="ray" style="--i:4;--a:180deg" d="M12 2.2v2.1"/><path class="ray" style="--i:5;--a:225deg" d="M12 2.2v2.1"/><path class="ray" style="--i:6;--a:270deg" d="M12 2.2v2.1"/><path class="ray" style="--i:7;--a:315deg" d="M12 2.2v2.1"/><g mask="url(#theme-bite)"><circle class="core" cx="12" cy="12" r="4.6"/></g></svg></button>
         <a class="btn btn-ghost btn-sm" href="Jeter_Cotton_Resume.pdf" target="_blank" rel="noopener" title="Resume (PDF)"><svg class="i" style="width:16px;height:16px"><use href="#i-resume"/></svg>Resume</a>
         <a class="btn btn-accent btn-sm top-contact" href="#contact">Contact</a>
       </div>
@@ -998,7 +1003,27 @@ const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':darkMq.matches;
 const syncTheme=()=>themeBtn.classList.toggle('is-dark',isDark());
 themeBtn.classList.add('instant');syncTheme();requestAnimationFrame(()=>requestAnimationFrame(()=>themeBtn.classList.remove('instant')));
 darkMq.addEventListener('change',syncTheme);
-themeBtn.addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';syncTheme()});
+themeBtn.addEventListener('click',()=>{
+  const next=isDark()?'light':'dark',go=()=>{root.dataset.theme=next;syncTheme()};
+  const vt=!!document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!vt)return go();
+  const shape='circle',toDark=next==='dark';
+  const r=themeBtn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,W=innerWidth,H=innerHeight;
+  const R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y));
+  root.classList.add('vt-theme','vt-'+shape);root.classList.toggle('vt-out',!toDark);
+  // to light: the dark shape collapses back into the moon first, then the moon turns back into the sun
+  // keyframes go in a stylesheet before the snapshot, so the reveal starts on the very first frame (no flash, no WAAPI on pseudo-elements, which Safari handles poorly)
+  const kf=rippleFrames(shape,x,y,R,W,H),css=document.getElementById('vt-css')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'vt-css'}));
+  const dec=f=>Object.entries(f).filter(([k])=>k!=='offset').map(([k,v])=>(k==='clipPath'?'clip-path':k)+':'+v).join(';');
+  css.textContent='@keyframes vt-reveal{'+kf.map((f,i)=>((f.offset??i/(kf.length-1))*100).toFixed(2)+'%{'+dec(f)+'}').join('')+'}'
+    +(toDark?'::view-transition-new(root)':'::view-transition-old(root)')+'{animation:vt-reveal 1.2s cubic-bezier(.65,0,.35,1) both'+(toDark?'':' reverse')+';--x:'+x+'px;--y:'+y+'px}';
+  const t=document.startViewTransition(toDark?go:()=>{root.dataset.theme=next});
+  t.finished.finally(()=>{root.classList.remove('vt-theme','vt-out','vt-'+shape);css.textContent='';syncTheme()});
+});
+function rippleFrames(shape,x,y,R){
+  const P=(a,b)=>`${a.toFixed(1)}px ${b.toFixed(1)}px`;
+  return [{clipPath:`circle(0px at ${P(x,y)})`},{clipPath:`circle(${R}px at ${P(x,y)})`}];
+}
 
 const form=document.getElementById('form');
 form.addEventListener('submit',async e=>{
