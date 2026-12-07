@@ -428,6 +428,8 @@ html.cc-swap .cc-ring{animation:cc-swap .3s var(--ease)}
 
 /* board cards: meta row + open affordance */
 .card{position:relative}
+.card.ghost{position:fixed}
+.dw-link{justify-self:start}
 .card .meta{grid-column:2;display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .tag{display:inline-flex;align-items:center;gap:5px;font:600 11.5px var(--ui);padding:2px 8px;border-radius:999px;background:var(--hover);color:var(--ink-2)}
 .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--tc,var(--accent))}
@@ -563,6 +565,7 @@ body.locked{overflow:hidden}
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
   <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".9"/><circle cx="17.5" cy="13.8" r=".9"/></symbol>
   <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
@@ -731,9 +734,10 @@ const CARDS={
   agents:['i-spark','9 delivery admin agents','Reports, time audits, and rollovers. 15+ hours a week saved.'],
   capacity:['i-gauge','Capacity planning rebuild','Cut non-billable hours by 20%+ across 19 people.'],
   web:['i-flow','Web delivery process','7 phases, 39 steps, 5 client approval gates.'],
-  slack:['i-chat','Slack to ClickUp Chat','30+ staff moved in about 6 weeks.']
+  slack:['i-chat','Slack to ClickUp Chat','30+ staff moved in about 6 weeks.'],
+  side:['i-game','Side Project','A browser game I design and ship in small, frequent releases.']
 };
-const DEFAULT={progress:['planning'],review:['sentiment','agents'],shipped:['capacity','web','slack']};
+const DEFAULT={progress:['planning','side'],review:['sentiment','agents'],shipped:['capacity','web','slack']};
 const copy=o=>JSON.parse(JSON.stringify(o));
 const valid=s=>s&&COLS.every(c=>Array.isArray(s[c.id]))&&Object.keys(CARDS).every(k=>COLS.filter(c=>s[c.id].includes(k)).length===1);
 let state=null;try{state=JSON.parse(localStorage.getItem('jc-board3')||'null')}catch(e){}
@@ -1042,7 +1046,7 @@ form.addEventListener('submit',async e=>{
 const ICON=n=>`<svg class="i"><use href="#${n}"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EMAIL=(document.querySelector('.reach a[href^="mailto"]')||{href:'mailto:'}).getAttribute('href').slice(7);
-const TAGC={AI:'var(--review)',Process:'var(--ok)',Ops:'var(--warn)',Change:'var(--accent)'};
+const TAGC={Personal:'var(--ink-3)',AI:'var(--review)',Process:'var(--ok)',Ops:'var(--warn)',Change:'var(--accent)'};
 const DETAIL={
   planning:{tag:'Ops',kpi:'60+ engagements',role:'Director of PM',when:'2025 – now',
     context:'Every department set up tasks and talked about work a little differently, which made planning across 60+ client engagements harder than it needed to be.',
@@ -1069,6 +1073,11 @@ const DETAIL={
     did:['Rebuilt web delivery into 7 phases and 39 steps','Added 5 client approval gates','Escalates automatically after 3 revision rounds'],
     kpis:[['7','phases'],['39','steps'],['5','client approval gates']],
     outcome:'Adopted company-wide. It ended ad hoc handoffs and wasted copy rework.'},
+  side:{tag:'Personal',kpi:'22 releases',role:'Solo builder',when:'2026 – now',link:['Play it','/video-game/'],
+    context:'A personal project where I run a small product the way I run client work: a backlog, tight scope and frequent releases.',
+    did:['Design the game and its systems','Build it with Claude Code and ship it as a web app','Plan each release, test it and push it live'],
+    kpis:[['22','releases so far'],['Solo','design, build and release']],
+    outcome:'In progress, with new versions going out every week.'},
   slack:{tag:'Change',kpi:'~6 weeks',role:'Lead Project Manager',when:'2024 – 2025',
     context:'Conversations lived in Slack while the work lived in ClickUp, so context got split between two tools.',
     did:['Led the move from Slack to ClickUp Chat for 30+ employees','Recruited internal champions and made short training videos','Ran a dedicated support channel during the switch'],
@@ -1140,12 +1149,13 @@ function openDrawer(id){
       <dt>Owner</dt><dd><span class="who"><img src="images/headshot.jpg" alt="">Jeter Cotton</span></dd>
       <dt>Role</dt><dd>${esc(d.role)}</dd>
       <dt>When</dt><dd>${esc(d.when)}</dd>
-      <dt>Tags</dt><dd><span class="tag" style="--tc:${TAGC[d.tag]}">${d.tag}</span><span class="tag" style="--tc:var(--ink-3)">Primitive</span></dd>
+      <dt>Tags</dt><dd><span class="tag" style="--tc:${TAGC[d.tag]}">${d.tag}</span>${d.tag==='Personal'?'':'<span class="tag" style="--tc:var(--ink-3)">Primitive</span>'}</dd>
     </dl>
     <div class="dw-kpis">${d.kpis.map(k=>`<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
     <div class="dw-sec"><h4>Context</h4><p>${esc(d.context)}</p></div>
     <div class="dw-sec"><h4>What I did</h4><ul>${d.did.map(x=>`<li><svg class="i"><use href="#i-check"/></svg><span>${esc(x)}</span></li>`).join('')}</ul></div>
     <div class="dw-sec"><h4>Outcome</h4><p>${esc(d.outcome)}</p></div>
+    ${d.link?`<a class="btn btn-accent dw-link" href="${d.link[1]}" target="_blank" rel="noopener">${esc(d.link[0])} <svg class="i arrow"><use href="#i-out"/></svg></a>`:''}
   </div>
   <div class="dw-foot"><button class="prev" data-go="${prev}">${ICON('i-arrow')}<span>${esc(CARDS[prev][1])}</span></button><button data-go="${next}"><span>${esc(CARDS[next][1])}</span>${ICON('i-arrow')}</button></div>`;
   if(swap){dw.classList.remove('swap');void dw.offsetWidth;dw.classList.add('swap')}else{showLayer(dw);setTimeout(()=>dw.focus({preventScroll:true}),60)}
