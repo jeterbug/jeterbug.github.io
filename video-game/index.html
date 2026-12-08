@@ -297,12 +297,12 @@ button.ghost{background:transparent;color:#c8b49a;box-shadow:none;border:2px sol
 /* title hero card */
 .lqstk{position:fixed;right:max(30px,4.5vw);top:54px;width:330px;display:flex;flex-direction:column;gap:12px}
 .lqstk .lqcard{position:static;right:auto;top:auto;width:auto}
-.xmcard{padding:16px 20px 14px;background:rgba(4,10,11,.78);box-shadow:inset 0 0 0 1px rgba(42,255,216,.2);text-align:left;animation:xmglow 4s ease-in-out infinite}
-.xmcard .k{font:700 10px 'Cinzel',serif;letter-spacing:.3em;color:var(--tl);text-shadow:0 0 8px rgba(42,255,216,.45)}
+.xmcard{padding:24px 22px 20px;background:rgba(4,10,11,.78);box-shadow:inset 0 0 0 1px rgba(42,255,216,.2);text-align:left;animation:xmglow 4s ease-in-out infinite}
+.xmcard .k{font:900 20px 'Cinzel',serif;letter-spacing:.26em;text-align:center;color:#e0fff9;text-shadow:0 0 14px rgba(42,255,216,.9),0 0 32px rgba(42,255,216,.5);animation:xmhead 2.4s ease-in-out infinite}@keyframes xmhead{0%,100%{text-shadow:0 0 10px rgba(42,255,216,.7),0 0 24px rgba(42,255,216,.35)}50%{text-shadow:0 0 18px rgba(42,255,216,1),0 0 42px rgba(42,255,216,.7)}}
 .xmcard .k i{font-style:normal;animation:xmdot 1.6s steps(1) infinite}
 .xmcard .row{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid rgba(42,255,216,.12)}
-.xmcard .row div{flex:1;text-align:center;font:700 9px 'Cinzel',serif;letter-spacing:.22em;color:var(--mut)}
-.xmcard .row b{display:block;font:13px 'Press Start 2P';color:var(--ink);margin-bottom:7px;letter-spacing:0}
+.xmcard .row div{flex:1;text-align:center;font:700 11px 'Cinzel',serif;letter-spacing:.22em;color:var(--mut)}
+.xmcard .row b{display:block;font:24px 'Press Start 2P';color:var(--ink);margin-bottom:9px;letter-spacing:0;text-shadow:0 0 12px rgba(42,255,216,.5)}
 .xmcard .ft{margin-top:12px;font:italic 400 13px 'Spectral',serif;color:var(--mut);text-align:center}
 @keyframes xmglow{0%,100%{box-shadow:inset 0 0 0 1px rgba(42,255,216,.2)}50%{box-shadow:inset 0 0 0 1px rgba(42,255,216,.42),0 0 18px rgba(42,255,216,.12)}}
 @keyframes xmdot{0%{opacity:1}50%{opacity:.25}}
@@ -3825,7 +3825,7 @@ function choose(id){if(G.state!=='pick'||!G.pickOpts.includes(id))return;const a
 const XM_T=new Date(2026,11,25,0,0,0).getTime();
 function xmParts(){const ms=XM_T-Date.now();if(ms<=0)return null;const t=Math.floor(ms/1000),p=n=>String(n).padStart(2,'0');return [Math.floor(t/86400),p(Math.floor(t/3600)%24),p(Math.floor(t/60)%60),p(t%60)];}
 function xmRow(a){return `<div><b>${a[0]}</b>DAYS</div><div><b>${a[1]}</b>HRS</div><div><b>${a[2]}</b>MIN</div><div><b>${a[3]}</b>SEC</div>`;}
-function xmCard(){const a=xmParts();if(!a)return '';return `<div class="xmcard" id="xmcard"><div class="k">SOMETHING IS COMING<i>...</i></div><div class="row" id="xmcd">${xmRow(a)}</div><div class="ft">Unwraps Christmas morning.</div></div>`;}
+function xmCard(){const a=xmParts();if(!a)return '';return `<div class="xmcard" id="xmcard"><div class="k">SOMETHING IS COMING<i>...</i></div><div class="row" id="xmcd">${xmRow(a)}</div></div>`;}
 setInterval(()=>{const r=document.getElementById('xmcd');if(!r)return;const a=xmParts();if(!a){const c=document.getElementById('xmcard');if(c)c.remove();return;}r.innerHTML=xmRow(a);},1000);
 function titleScreen(){if(!HERO){heroScreen();return;}G.state='title';$('hud').classList.add('hidden');const st=getStats();const H=HERO,last=H.hist[0];
   show(`<div class="ttlc"><svg class="sig"><use href="#sigil"/></svg><h1><small>A WIZARDS &amp; GUNS ROGUELITE</small>COUSIN<br>QUEST</h1>
