@@ -1,4 +1,4 @@
-// Cousin Quest service worker (scope /video-game/).
+// Nox Eternal service worker (scope /video-game/).
 // Network-first for everything on our origin, revalidating past the browser's 10-minute HTTP cache,
 // so a new build loads on the next launch whenever you're online. The cache is only a fallback for
 // offline or flaky connections. Google Fonts: cache-first (they never change).
