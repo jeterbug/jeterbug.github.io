@@ -3237,7 +3237,7 @@ function die(){G.state='dead';firing=false;releaseLock();sfx('pdie');deathCurse(
 function win(){G.state='win';firing=false;releaseLock();amb(null);
   show(`<h1>PRINCESS <span style="color:#ff6a2e">SAVED</span></h1><img src="${PRINCESS_WIN}" style="width:220px;border:3px solid #ff6a2e;margin:0 0 18px;image-rendering:auto">
   <p style="font-size:14px;color:#f2f2f2;line-height:1.7;margin:0 0 8px">The boss is beaten. She's free.</p>
-  <p style="font-size:11px;color:#8c8c8c;line-height:1.7;margin:0 0 18px">[she's strong and didn't need saving anyway, you chauvinist!]</p>
+  <p style="font-size:clamp(20px,5.5vw,30px);font-weight:bold;color:#fff;background:rgba(255,106,46,.18);border:2px solid #ff6a2e;border-radius:6px;padding:14px 16px;line-height:1.4;margin:6px auto 20px;max-width:520px;text-shadow:0 2px 0 #000">[she's strong and didn't need saving anyway, you chauvinist!]</p>
   <p class="sub">${G.kills} kills · ${fmt(G.runTime)}</p>
   ${G.custom?'<button onclick="openEditor()">EDIT MAP</button>':''}<button onclick="startRun()">NEW RUN</button><button class="ghost" onclick="toTitle()">TITLE</button>`);}
 function pause(){if(G.state!=='play')return;G.state='pause';firing=false;P.adsHeld=false;
