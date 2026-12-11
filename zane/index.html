@@ -516,6 +516,8 @@ svg.cmap foreignObject .ico{width:100%;height:100%;color:var(--acc)}
 #ztip i{font-size:15px;color:#b8b8b8}
 .ts{font-size:14px;padding:7px 14px}.ts .ico{font-size:20px}
 #vapewarn{font-size:18px}#vapewarn:before{width:38px;height:38px}
+
+.endline{max-width:600px;margin:8px auto 22px;padding:18px 28px;background:rgba(0,0,0,.78);box-shadow:inset 0 0 0 1px #3a2418,0 0 24px rgba(255,106,46,.18);clip-path:var(--chip);font:700 clamp(18px,3.4vw,26px)/1.45 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--ink);text-shadow:none}
 </style>
 <!--pwa--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zane's Quest"><meta name="application-name" content="Zane's Quest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><script>if("serviceWorker"in navigator&&/^(jetercotton\.com|www\.jetercotton\.com|jeterbug\.github\.io)$/.test(location.hostname))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script><!--/pwa--></head>
 <body>
@@ -3392,7 +3394,7 @@ function die(){
 function win(){G.state='win';firing=false;releaseLock();amb(null);
   show(`<h1>PRINCESS <span style="color:#ff6a2e">SAVED</span></h1><img src="${PRINCESS_WIN}" style="width:220px;border:3px solid #ff6a2e;margin:0 0 18px;image-rendering:auto">
   <p style="font-size:14px;color:#f2f2f2;line-height:1.7;margin:0 0 8px">The boss is beaten. She's free.</p>
-  <p style="font-size:clamp(20px,5.5vw,30px);font-weight:bold;color:#fff;background:rgba(255,106,46,.18);border:2px solid #ff6a2e;border-radius:6px;padding:14px 16px;line-height:1.4;margin:6px auto 20px;max-width:520px;text-shadow:0 2px 0 #000">[she's strong and didn't need saving anyway, you chauvinist!]</p>
+  <p class="endline">[she's strong and didn't need saving anyway, you chauvinist!]</p>
   <p class="sub">${G.kills} kills · ${fmt(G.runTime)}</p>
   ${G.custom?'<button onclick="openEditor()">EDIT MAP</button>':''}<button onclick="startRun()">NEW RUN</button><button class="ghost" onclick="toTitle()">TITLE</button>`);}
 function pause(){if(G.state!=='play')return;G.state='pause';firing=false;P.adsHeld=false;
