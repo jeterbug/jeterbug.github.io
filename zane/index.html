@@ -1990,13 +1990,13 @@ function updateParts(dt){for(const p of G.parts){p.vy+=p.grav*dt;p.x+=p.vx*dt;p.
   G.parts=G.parts.filter(p=>p.life>0);for(const s of G.slash)s.life-=dt;G.slash=G.slash.filter(s=>s.life>0);for(const f of G.fx)f.life-=dt;G.fx=G.fx.filter(f=>f.life>0);if(G.fxq){for(const f of G.fxq)f.t+=dt;G.fxq=G.fxq.filter(f=>f.t<f.max);}G.flash.i=Math.max(0,G.flash.i-dt*12);}
 /*ZFORKS_V1*/
 const FKP={0:['#ff8a6a','#d83a2a','#ffd0c0'],1:['#9fd0ff','#5a9ad8','#dfefff'],2:['#a0ff9a','#3ab04a','#e0ffd8']};
-const FKD={sanc:{k:2,t:'BREAK ROOM',s:'Quick break · big heal · then another floor',c:'#7dff8a'},norm:{k:1,t:'CUBICLES',s:'Normal floor · 1 ability',c:'#7ac0ff'},trial:{k:0,t:'SPRINT MEETING',s:'Tougher crowd · 2 abilities · +10 HP',c:'#ff5a4a'}};
+const FKD={sanc:{k:2,t:'BREAK ROOM',s:'Quick break · big heal · then another floor',c:'#7dff8a'},norm:{k:1,t:'CUBICLES',s:'Normal floor · 1 ability',c:'#7ac0ff'},trial:{k:0,t:'SPRINT MEETING',s:'Tougher crowd · 2 abilities',c:'#ff5a4a'}};
 function pList(){const L=[];for(const g of [G.portal,G.portal2])if(g)L.push(g);return L;}
 function fkPlan(){G.forks={};G.rkind='norm';G.portal2=null;const rng=mulberry((G.runSeed||1)*2654435+97),C=[];for(let r=1;r<=BOSS_ROOM-2;r++)C.push(r);
   for(let i=0;i<1&&C.length;i++){const r=C.splice(Math.floor(rng()*C.length),1)[0],K=['sanc','norm','trial'];K.splice(Math.floor(rng()*3),1);if(rng()<.5)K.reverse();G.forks[r]=K;}}
 function fkClear(){const fk=G.rkind==='sanc'?null:G.forks&&G.forks[G.room],kd=G.rkind||'norm',ex=G.exit[0],ez=G.exit[1];
   if(kd==='sanc')banner('BACK TO WORK','#7dff8a',2.6,'The elevator is open');
-  else{const hp=kd==='trial'?30:20;heal(hp);banner(kd==='trial'?'SPRINT COMPLETE':'FLOOR CLEAR',kd==='trial'?'#ff8a5a':'#7dff9a',2.4,'+'+hp+' HP · '+(fk?'Pick an elevator':'Find the elevator'));}
+  else{banner(kd==='trial'?'SPRINT COMPLETE':'FLOOR CLEAR',kd==='trial'?'#ff8a5a':'#7dff9a',2.4,(fk?'Pick an elevator':'Find the elevator'));}
   if(!fk){G.portal={x:ex,z:ez,y:groundT(ex,ez),k:1,path:'norm'};return;}
   const sp=G.map&&G.map.spawn||[0,0];let dx=ex-sp[0],dz=ez-sp[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const px=-dz,pz=dx,L=G.lim||{x:G.W/2,z:G.D/2};
   const at0=s=>{const x=clamp(ex+px*s,-L.x+3,L.x-3),z=clamp(ez+pz*s,-L.z+3,L.z-3);return{x,z,y:groundT(x,z)};},free=q=>{const o={x:q.x,z:q.z};collide(o,1.3,q.y+.05,.55);return Math.hypot(o.x-q.x,o.z-q.z)<.05;},at=s=>{for(const k of [1,.75,1.3,.55,1.6]){const q=at0(s*k);if(free(q))return q;}return at0(s);};
