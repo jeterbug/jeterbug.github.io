@@ -3120,7 +3120,9 @@ function banner(t,col,dur,sub){const bs=$('banners');while(bs.children.length>=3
   const d=document.createElement('div');d.className='bn';col=UIC(col);d.style.color=col||'#fff';d.innerHTML=t+(sub?`<small>${sub}</small>`:'');bs.appendChild(d);setTimeout(()=>d.remove(),(dur||1.5)*1000);}
 function UIC(c){return c==='#ffd14a'||c==='#ffb040'||c==='#ffd060'?'#ff6a2e':c==='#ffe9a8'||c==='#f3e6d0'||c==='#9fe8e0'?'#f2f2f2':c;}
 /* ZTIPS_V2: one-at-a-time control hints, rooms 1-2, once per run (pad or keyboard labels) + "Hit the vape!" at low HP in any room */
+const ZTIP_EVERY_RUN=true; // true: control tips reset every run. false: once per device (saved in localStorage zane.tips)
 const ZT={seen:{},cur:null,t:0,gap:4,pt:0,kd:'',vArm:1};
+if(!ZTIP_EVERY_RUN){try{ZT.seen=JSON.parse(localStorage.getItem('zane.tips')||'{}')||{};}catch(e){}}
 addEventListener('keydown',e=>{ZT.kd=e.code;});addEventListener('mousedown',e=>{if(e.button===2)ZT.kd='RMB';});
 const ZTIPS=[
  ['vape',()=>ZT.vArm&&G.vapeOn&&P.hp<=S().maxHp*.3&&G.vapeCd<=0,'LB','HIT THE VAPE!','',[4],null,'F',['KeyF','Digit4'],1],
@@ -3130,7 +3132,7 @@ const ZTIPS=[
  ['reload',()=>{const w=curW(),a=G.ammo[w.id];return G.room===1&&a&&a.mag<=w.mag*.4&&a.res>0;},'X','RELOAD','Reload your magazine',[2],null,'R',['KeyR']],
  ['swap',()=>G.weapons.length>1,'Y','SWITCH WEAPON','Tap to cycle, hold for the wheel',[3,14,15],null,'Q',['KeyQ','Digit1','Digit2']],
  ['gren',()=>G.room===2&&G.pt>5,'RB','GRENADE','Throw one at a crowd',[5,13],null,'G',['KeyG']]];
-function tipReset(){ZT.seen={};ZT.cur=null;ZT.gap=4;ZT.vArm=1;const el=$('ztip');if(el)el.className='';}
+function tipReset(){if(ZTIP_EVERY_RUN)ZT.seen={};ZT.cur=null;ZT.gap=4;ZT.vArm=1;const el=$('ztip');if(el)el.className='';}
 function tipTick(dt){
   if(P.hp>S().maxHp*.5)ZT.vArm=1;
   if(G.state!=='play'||G.cleared||G.rkind==='sanc'){if(ZT.cur&&G.state==='play')tipHide();return;}
@@ -3139,7 +3141,7 @@ function tipTick(dt){
   ZT.gap-=dt;if(ZT.gap>0||vapeLocked())return;ZT.kd='';
   const live=G.enemies.some(e=>!e.dead);
   for(const t of ZTIPS){if(t[9]?!ZT.vArm:(ZT.seen[t[0]]||G.room>2||!live))continue;let ok=false;try{ok=t[1]();}catch(e){}if(ok){if(t[9])ZT.vArm=0;tipShow(t);break;}}}
-function tipShow(t){ZT.cur=t;ZT.t=0;ZT.seen[t[0]]=1;if(t[0]==='vape')ZT.seen.heal=1;
+function tipShow(t){ZT.cur=t;ZT.t=0;ZT.seen[t[0]]=1;if(t[0]==='vape')ZT.seen.heal=1;if(!ZTIP_EVERY_RUN&&!t[9]){try{localStorage.setItem('zane.tips',JSON.stringify(ZT.seen));}catch(e){}}
   let el=$('ztip');if(!el){el=document.createElement('div');el.id='ztip';document.body.appendChild(el);}
   el.innerHTML='<div class="pl">'+ICO(({vape:'heart',heal:'heart',ads:'target',dash:'fastforward',reload:'reload',swap:'swap',gren:'grenade'})[t[0]]||'target')+'</div><b>'+(PAD.connected&&PAD.gp?t[2]:t[7])+'</b><span>'+t[3]+'</span>'+(t[4]?'<i>'+t[4]+'</i>':'');el.className='on';}
 function tipHide(){ZT.cur=null;ZT.gap=3.5;const el=$('ztip');if(el)el.className='';}
