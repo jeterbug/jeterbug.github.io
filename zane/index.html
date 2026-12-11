@@ -1242,7 +1242,7 @@ function buildRoom0(n){resetRoom();
 
 
 /* ================= enemies ================= */
-const DEF={grunt:{hp:120,sp:5.6,r:.5,h:1.75},spitter:{hp:200,sp:4.4,r:.6,h:3},bomber:{hp:45,sp:7.5,r:.5,h:1.4},boss:{hp:2400,sp:4.3,r:2.2,h:9.5},skel:{hp:30,sp:3.0,r:.5,h:1.9},arron:{hp:340,sp:3.6,r:.55,h:2.1},clickup:{hp:320,sp:3.3,r:.9,h:2.6},pickle:{hp:85,sp:5.2,r:.5,h:1.8},jerr:{hp:300,sp:2.7,r:.8,h:2.5},beer:{hp:210,sp:3.1,r:.75,h:3.4}}; // HP raised 2026-11-20 (was 45/32/18/1600); wraith tougher than goblin by request
+const DEF={grunt:{hp:120,sp:5.6,r:.5,h:1.75},spitter:{hp:200,sp:4.4,r:.6,h:3},bomber:{hp:45,sp:7.5,r:.5,h:1.4},boss:{hp:3500,sp:4.3,r:2.2,h:9.5},skel:{hp:30,sp:3.0,r:.5,h:1.9},arron:{hp:340,sp:3.6,r:.55,h:2.1},clickup:{hp:320,sp:3.3,r:.9,h:2.6},pickle:{hp:85,sp:5.2,r:.5,h:1.8},jerr:{hp:300,sp:2.7,r:.8,h:2.5},beer:{hp:210,sp:3.1,r:.75,h:3.4}}; // HP raised 2026-11-20 (was 45/32/18/1600); wraith tougher than goblin by request
 const ENAME={grunt:'GOBLIN',spitter:'WRAITH',bomber:'ROT BLOATER',boss:'SI SWIMSUIT',skel:'MIDDLE MANAGER',arron:'SNEEZE MONSTER',clickup:'CLICKUP',pickle:'PICKLE MONSTER',jerr:'JERR BEAR',beer:'MICHELOB MONSTER'};
 // [lx,ly,lz, sx,sy,sz, color, unlit, yaw,pitch,roll, anim, arg, shape]  shapes: b box, s sphere, c cone, t cylinder, k taper
 const PARTS={
@@ -3185,7 +3185,7 @@ const CMAP_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABCEAAAK3CAYAAAC7nV
 // [side,pointX,pointY,labelY,chip,action,sub]  (coords in pad image px, 1057x695)
 const CMAP=[
  ['L',190,-38,-60,'L2 · LT','AIM','alt fire'],
- ['L',242,26,40,'L1 · LB','VAPE','heals'],
+ ['L',242,26,40,'L1 · LB','HEAL','heals'],
  ['L',292,80,120,'CREATE · VIEW','PAUSE',''],
   ['L',150,196,280,'D-PAD LEFT / RIGHT','SWAP WEAPON',''],
  ['L',208,250,360,'D-PAD DOWN','GRENADE',''],
@@ -3211,7 +3211,7 @@ function helpKb(){G.state='help';firing=false;releaseLock();
   show(`<h2><em>CONTROLS</em></h2><p class="sub">Rifle for range. Shotgun up close.</p>
   <table class="ctl"><tr><th></th><th>KEYBOARD</th><th>CONTROLLER</th></tr>
   ${R('Rifle / shotgun','1 / 2','Y')}${R('Swap weapon','Q / wheel','Y')}${R('Fire','Left click','RT')}${R('Aim / alt fire','Right click','LT')}${R('Reload','R','X')}
-  ${R('Move','W A S D','Left stick')}${R('Look','Mouse','Right stick')}${R('Jump (double)','SPACE','A')}${R('Dash','SHIFT','O (B)')}${R('Grenade','G','RB')}${R('Vape','F','L1 (LB)')}${R('Music','M','-')}${R('Pause','ESC','START')}</table>
+  ${R('Move','W A S D','Left stick')}${R('Look','Mouse','Right stick')}${R('Jump (double)','SPACE','A')}${R('Dash','SHIFT','O (B)')}${R('Grenade','G','RB')}${R('Heal','F','L1 (LB)')}${R('Music','M','-')}${R('Pause','ESC','START')}</table>
   <div class="cmB"><button onclick="helpOk()">LET'S GO</button><button class="ghost" onclick="cmapScreen()">CONTROLLER</button></div>`);}
 function helpOk(){if(G.state!=='help')return;hide();G.state='play';firing=false;lock();ensureAudio();}
 function titleScreen(){$('hud').classList.add('hidden');
