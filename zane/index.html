@@ -3315,7 +3315,7 @@ const CMI={AIM:'target',HEAL:'heart',PAUSE:'pause','SWAP WEAPON':'swap',GRENADE:
 function cmapSvg(){let g='';
   for(const [sd,px,py,ly,chip,act,sub] of CMAP){const L=sd==='L',ex=L?-40:1097,tx=L?-56:1113,an=L?'end':'start';
     g+=`<polyline points="${px},${py} ${ex},${ly} ${tx+(L?8:-8)},${ly}" class="cmL"/><circle cx="${px}" cy="${py}" r="9" class="cmD"/><circle cx="${px}" cy="${py}" r="18" class="cmR"/>
-    <text x="${tx}" y="${ly-14}" text-anchor="${an}" class="cmC">${chip}</text><foreignObject x="${L?tx-52:tx}" y="${ly-12}" width="52" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="width:44px;height:44px">${ICO(CMI[act]||'target')}</div></foreignObject><text x="${L?tx-64:tx+64}" y="${ly+22}" text-anchor="${an}" class="cmA">${act}${sub?`<tspan class="cmS" dx="12">${sub}</tspan>`:''}</text>`;}
+    <text x="${tx}" y="${ly-14}" text-anchor="${an}" class="cmC">${chip}</text><text x="${tx}" y="${ly+22}" text-anchor="${an}" class="cmA">${act}${sub?`<tspan class="cmS" dx="12">${sub}</tspan>`:''}</text>`;}
   return `<svg class="cmap" viewBox="-500 -120 2057 830" preserveAspectRatio="xMidYMid meet"><image href="${CMAP_IMG}" x="0" y="0" width="1057" height="695" opacity=".92"/><rect x="128" y="-62" width="124" height="44" rx="18" class="cmT"/><rect x="805" y="-62" width="124" height="44" rx="18" class="cmT"/>${g}</svg>`;}
 function helpScreen(kb){G.state='help';firing=false;releaseLock();if(kb!==1)return cmapScreen();helpKb();}
 function cmapScreen(){show(`<h2><em>CONTROLLER</em></h2><p class="sub">Rifle for range. Shotgun up close.</p>${cmapSvg()}
