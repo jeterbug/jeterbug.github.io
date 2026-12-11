@@ -3119,24 +3119,29 @@ function hide(){ov.classList.add('hidden');ov.innerHTML='';}
 function banner(t,col,dur,sub){const bs=$('banners');while(bs.children.length>=3)bs.firstChild.remove();
   const d=document.createElement('div');d.className='bn';col=UIC(col);d.style.color=col||'#fff';d.innerHTML=t+(sub?`<small>${sub}</small>`:'');bs.appendChild(d);setTimeout(()=>d.remove(),(dur||1.5)*1000);}
 function UIC(c){return c==='#ffd14a'||c==='#ffb040'||c==='#ffd060'?'#ff6a2e':c==='#ffe9a8'||c==='#f3e6d0'||c==='#9fe8e0'?'#f2f2f2':c;}
-/* ZTIPS_V1: one-at-a-time controller hints, rooms 1-2 only, once per device */
-const ZT={seen:{},cur:null,t:0,gap:4,pt:0};try{ZT.seen=JSON.parse(localStorage.getItem('zane.tips')||'{}')||{};}catch(e){}
+/* ZTIPS_V2: one-at-a-time control hints, rooms 1-2, once per run (pad or keyboard labels) + "Hit the vape!" at low HP in any room */
+const ZT={seen:{},cur:null,t:0,gap:4,pt:0,kd:'',vArm:1};
+addEventListener('keydown',e=>{ZT.kd=e.code;});addEventListener('mousedown',e=>{if(e.button===2)ZT.kd='RMB';});
 const ZTIPS=[
- ['heal',()=>G.vapeOn&&P.hp<=S().maxHp*.55&&G.vapeCd<=0,'LB','HEAL','Heal back up',[4]],
- ['ads',()=>G.room===1&&G.pt>6&&!P.adsOn,'LT','AIM DOWN SIGHTS','Hold for accuracy at range',[],()=>PAD.aim||P.adsOn],
- ['dash',()=>G.room===1&&G.kills>=2,'B','DASH','Dodge out of trouble',[1]],
- ['reload',()=>{const w=curW(),a=G.ammo[w.id];return G.room===1&&a&&a.mag<=w.mag*.4&&a.res>0;},'X','RELOAD','Reload your magazine',[2]],
- ['swap',()=>G.weapons.length>1,'Y','SWITCH WEAPON','Tap to cycle, hold for the wheel',[3,14,15]],
- ['gren',()=>G.room===2&&G.pt>5,'RB','GRENADE','Throw one at a crowd',[5,13]]];
+ ['vape',()=>ZT.vArm&&G.vapeOn&&P.hp<=S().maxHp*.3&&G.vapeCd<=0,'LB','HIT THE VAPE!','',[4],null,'F',['KeyF','Digit4'],1],
+ ['heal',()=>G.vapeOn&&P.hp<=S().maxHp*.55&&G.vapeCd<=0,'LB','HEAL','Heal back up',[4],null,'F',['KeyF','Digit4']],
+ ['ads',()=>G.room===1&&G.pt>6&&!P.adsOn,'LT','AIM DOWN SIGHTS','Hold for accuracy at range',[],()=>PAD.aim||P.adsOn,'RIGHT CLICK',['RMB']],
+ ['dash',()=>G.room===1&&G.kills>=2,'B','DASH','Dodge out of trouble',[1],null,'SHIFT',['ShiftLeft','ShiftRight']],
+ ['reload',()=>{const w=curW(),a=G.ammo[w.id];return G.room===1&&a&&a.mag<=w.mag*.4&&a.res>0;},'X','RELOAD','Reload your magazine',[2],null,'R',['KeyR']],
+ ['swap',()=>G.weapons.length>1,'Y','SWITCH WEAPON','Tap to cycle, hold for the wheel',[3,14,15],null,'Q',['KeyQ','Digit1','Digit2']],
+ ['gren',()=>G.room===2&&G.pt>5,'RB','GRENADE','Throw one at a crowd',[5,13],null,'G',['KeyG']]];
+function tipReset(){ZT.seen={};ZT.cur=null;ZT.gap=4;ZT.vArm=1;const el=$('ztip');if(el)el.className='';}
 function tipTick(dt){
-  if(G.state!=='play'||G.cleared||G.rkind==='sanc'||G.room>2||!(PAD.connected&&PAD.gp)){if(ZT.cur&&G.state==='play')tipHide();return;}
+  if(P.hp>S().maxHp*.5)ZT.vArm=1;
+  if(G.state!=='play'||G.cleared||G.rkind==='sanc'){if(ZT.cur&&G.state==='play')tipHide();return;}
   G.pt=(G.ptRoom===G.room?G.pt:0)+dt;G.ptRoom=G.room;
-  if(ZT.cur){const c=ZT.cur;ZT.t+=dt;if(ZT.t>7||c[5].some(i=>PAD.prev&&PAD.prev[i])||(c[6]&&c[6]())){tipHide();}return;}
-  ZT.gap-=dt;if(ZT.gap>0||vapeLocked()||!G.enemies.some(e=>!e.dead))return;
-  for(const t of ZTIPS){if(ZT.seen[t[0]])continue;let ok=false;try{ok=t[1]();}catch(e){}if(ok){tipShow(t);break;}}}
-function tipShow(t){ZT.cur=t;ZT.t=0;ZT.seen[t[0]]=1;try{localStorage.setItem('zane.tips',JSON.stringify(ZT.seen));}catch(e){}
+  if(ZT.cur){const c=ZT.cur;ZT.t+=dt;if(ZT.t>7||c[5].some(i=>PAD.prev&&PAD.prev[i])||(c[6]&&c[6]())||(c[8]&&c[8].includes(ZT.kd))){tipHide();}return;}
+  ZT.gap-=dt;if(ZT.gap>0||vapeLocked())return;ZT.kd='';
+  const live=G.enemies.some(e=>!e.dead);
+  for(const t of ZTIPS){if(t[9]?!ZT.vArm:(ZT.seen[t[0]]||G.room>2||!live))continue;let ok=false;try{ok=t[1]();}catch(e){}if(ok){if(t[9])ZT.vArm=0;tipShow(t);break;}}}
+function tipShow(t){ZT.cur=t;ZT.t=0;ZT.seen[t[0]]=1;if(t[0]==='vape')ZT.seen.heal=1;
   let el=$('ztip');if(!el){el=document.createElement('div');el.id='ztip';document.body.appendChild(el);}
-  el.innerHTML='<div class="pl">'+ICO(({heal:'heart',ads:'target',dash:'fastforward',reload:'reload',swap:'swap',gren:'grenade'})[t[0]]||'target')+'</div><b>'+t[2]+'</b><span>'+t[3]+'</span><i>'+t[4]+'</i>';el.className='on';}
+  el.innerHTML='<div class="pl">'+ICO(({vape:'heart',heal:'heart',ads:'target',dash:'fastforward',reload:'reload',swap:'swap',gren:'grenade'})[t[0]]||'target')+'</div><b>'+(PAD.connected&&PAD.gp?t[2]:t[7])+'</b><span>'+t[3]+'</span>'+(t[4]?'<i>'+t[4]+'</i>':'');el.className='on';}
 function tipHide(){ZT.cur=null;ZT.gap=3.5;const el=$('ztip');if(el)el.className='';}
 function toast(t,col){col=UIC(col);const bs=$('toasts');while(bs.children.length>=4)bs.firstChild.remove();const d=document.createElement('div');d.className='ts';d.style.color=col;{const ic=/^\+AMMO/.test(t)?'bullet':/^\+\d+ HP$/.test(t)?'plus':'';d.innerHTML=(ic?ICO(ic):'')+'<span></span>';d.lastChild.textContent=t;}bs.appendChild(d);setTimeout(()=>d.remove(),1400);}
 /* UIPOLISH_V1 */
@@ -3333,7 +3338,7 @@ function titleScreen(){$('hud').classList.add('hidden');
   <button onclick="startRun()">START RUN</button><button class="ghost" onclick="settingsScreen('title')">SETTINGS</button>
   <p class="note">Mouse + keyboard or controller<small>Rifle model: "SCAR-H" by DelthorGames, CC BY 4.0</small><small>Icons from Flaticon: Aldo Cervantes, Magnific, icon mark, Tanah Basah, affix fudin, Grafixpoint, Nikita Bolubev, Arkinasi, icon mart, Ayub Irawan, nawicon, umeicon, bqlqn, inkubators, Ch.designer</small></p>`);}
 function startRun(seed,room){G.runSeed=(typeof seed==='number'&&seed>0)?seed:1+Math.floor(Math.random()*999999);G.lastHit=null;G.stopT=0;ensureAudio();P.hits=[];P.adsOn=false;G.heat=0;G.lv={};G.weapons=['rifle'];G.cur=0;G.prev=0;G.ammo={rifle:{mag:30,res:WEAP.rifle.start}};G.gunTip=0;for(const id of ['shotgun']){G.weapons.push(id);G.ammo[id]={mag:WEAP[id].mag,res:WEAP[id].start};}
-  G.room=1;G.kills=0;G.vapeOn=room>1?1:0;G.vapeCd=0;G.vapeT=-1;G.vapeIntroT=-1;G.vapeTipT=-1;G.vapeNoT=0;G.throwing=0;G.grenCd=0;G.gq=[0,0];G.grenNoT=0;G.grens=[];$('vapeimg').style.display='none';$('vsmoke').innerHTML='';G.ember=0;SW.on=false;SW.state='';G.runTime=0;P.hp=100;P.dashCh=2;P.dashCd=0;P.inv=0;P.dashT=0;P.hurtT=0;P.reloadT=0;P.ads=0;P.raiseT=0;P.punch=0;
+  G.room=1;G.kills=0;tipReset();G.vapeOn=room>1?1:0;G.vapeCd=0;G.vapeT=-1;G.vapeIntroT=-1;G.vapeTipT=-1;G.vapeNoT=0;G.throwing=0;G.grenCd=0;G.gq=[0,0];G.grenNoT=0;G.grens=[];$('vapeimg').style.display='none';$('vsmoke').innerHTML='';G.ember=0;SW.on=false;SW.state='';G.runTime=0;P.hp=100;P.dashCh=2;P.dashCd=0;P.inv=0;P.dashT=0;P.hurtT=0;P.reloadT=0;P.ads=0;P.raiseT=0;P.punch=0;
   if(room>1){G.room=room;}
   buildRoom(G.room);refreshBuild();$('banners').innerHTML='';$('hud').classList.remove('hidden');
   if(room>1){hide();G.state='play';lock();if(G.room===BOSS_ROOM){banner('THE BOSS FLOOR','#ff3a3a',2.5,'Survive the middle managers');sfx('bintro');}}else if(G.sign&&!G.noIntro)introStart();else showPick(null);}
