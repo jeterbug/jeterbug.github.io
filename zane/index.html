@@ -1402,7 +1402,7 @@ function updateRifts(dt){for(const r of G.rifts){r.t+=dt;
   G.rifts=G.rifts.filter(r=>r.t<r.life);}
 function drawRifts(){const RIM0=C('#ff5a1a'),RIM20=C('#ffb040'),CORE0=C('#14040f'),TRM=C('#2affd8'),TRM2=C('#b0fff0'),TCORE=C('#02100e'),VINE=C('#1e1410'),VE=[.12,.02,.01],THORN=C('#ff3a2a');
   for(const r of G.rifts){const gv=r.kind==='grave',RIM=gv?TRM:RIM0,RIM2=gv?TRM2:RIM20,CORE=gv?TCORE:CORE0;const g=clamp(r.t/r.open,0,1),fade=clamp((r.life-r.t)/1.2,0,1),sc=(r.big?2.2:1)*(r.kind==='floor'||gv?1:.7),pul=.85+.15*Math.sin(G.time*14+r.rot);
-    const gs=ease(g)*fade;if(gs<=.01)continue;if(!gv){PO.k=1;const zs=gs*(r.big?1.7:1.2);if(portalDraw(r.x,r.y+2.7*zs,r.z,5.4*zs)){if(Math.random()<.5)burst(r.x+rnd(-1.4,1.4)*zs,r.y+rnd(.4,4.2)*zs,r.z+rnd(-.4,.4),pick(FKP[1]),1,.6,1.2,.08,1.5);continue;}}
+    const gs=ease(g)*fade;if(gs<=.01)continue;if(!gv){PO.k=1;const zs=gs*(r.big?1.7:1.2);if(portalDraw(r.x,r.y+.4*zs,r.z,5.4*zs)){if(Math.random()<.5)burst(r.x+rnd(-1.4,1.4)*zs,r.y+rnd(.2,2.8)*zs,r.z+rnd(-.4,.4),pick(FKP[1]),1,.6,1.2,.08,1.5);continue;}}
     box(r.x,r.y+.02,r.z,2.9*sc*gs*pul,.03,2.9*sc*gs*pul,r.rot,0,0,flk()?RIM:RIM2,null,-1,1,true,MESH.t);
     box(r.x,r.y+.035,r.z,2.2*sc*gs,.03,2.2*sc*gs,r.rot,0,0,CORE,null,-1,1,true,MESH.t);
     for(let i=0;i<7;i++){const a=r.rot+i*.9,l=(1.1+(i%3)*.4)*sc*gs;box(r.x+Math.cos(a)*(1.1*sc*gs+l/2),r.y+.03,r.z+Math.sin(a)*(1.1*sc*gs+l/2),l,.03,.07,-a,0,0,RIM,null,-1,1,true);}
