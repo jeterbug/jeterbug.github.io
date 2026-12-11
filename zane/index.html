@@ -525,6 +525,22 @@ svg.cmap foreignObject .ico{width:100%;height:100%;color:var(--acc)}
 /* TITLEGAP_V1 */
 h1.cine{margin-bottom:11vh}
 @media (max-height:600px){h1.cine{font-size:min(12.5vw,13vh);margin-bottom:7vh}}
+/* SETTABS_V1 */
+@keyframes cineIn2{0%{opacity:0;transform:scale(1.18);letter-spacing:.2em;filter:blur(10px)}55%{opacity:.85;filter:blur(1px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes tmIn{0%{opacity:0;visibility:hidden;transform:translateY(10px)}1%{visibility:visible}100%{opacity:1;visibility:visible;transform:none}}
+h1.cine.first{animation:cineIn2 3.6s cubic-bezier(.25,.6,.25,1) both}
+.tmenu{display:flex;flex-direction:column;align-items:center}
+.tmenu.first{animation:tmIn .6s ease-out 4s both}
+#overlay .set .tabs{display:flex;flex-wrap:wrap;gap:0;margin:2px 0 10px;border-bottom:1px solid var(--line)}
+#overlay .set .tabs button.tab{all:unset;cursor:pointer;font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.22em;padding:10px 14px 9px;color:#8a8a8a;box-shadow:none;clip-path:none}
+#overlay .set .tabs button.tab::after,#overlay .set .tabs button.tab::before{content:none}
+#overlay .set .tabs button.tab:hover,#overlay .set .tabs button.tab.gpf{color:#fff}
+#overlay .set .tabs button.tab.on{color:var(--acc);box-shadow:inset 0 -2px var(--acc)}
+#overlay .set .tabs button.tab.gpf{outline:1px solid var(--acc);outline-offset:-3px}
+#overlay .set .tpage{min-height:250px}
+#overlay .set .credits{font:12px/1.8 'Chakra Petch',sans-serif;color:#b8b8b8;padding:8px 2px;max-width:560px}
+#overlay .set .credits p{margin:0 0 14px}
+#overlay .set .credits b{display:block;font-size:11px;letter-spacing:.22em;color:var(--acc);margin-bottom:2px}
 </style>
 <!--pwa--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zane's Quest"><meta name="application-name" content="Zane's Quest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><script>if("serviceWorker"in navigator&&/^(jetercotton\.com|www\.jetercotton\.com|jeterbug\.github\.io)$/.test(location.hostname))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script><!--/pwa--></head>
 <body>
@@ -3365,9 +3381,9 @@ function helpKb(){G.state='help';firing=false;releaseLock();
   <div class="cmB"><button onclick="helpOk()">LET'S GO</button><button class="ghost" onclick="cmapScreen()">CONTROLLER</button></div>`);}
 function helpOk(){if(G.state!=='help')return;hide();G.state='play';firing=false;lock();ensureAudio();}
 function titleScreen(){$('hud').classList.add('hidden');
-  show(`<h1 class="cine">ZANE'S<br>QUEST</h1>
-  <button onclick="startRun()">START RUN</button><button class="ghost" onclick="settingsScreen('title')">SETTINGS</button>
-  <p class="note">Mouse + keyboard or controller<small>Rifle model: "SCAR-H" by DelthorGames, CC BY 4.0</small><small>Icons from Flaticon: Aldo Cervantes, Magnific, icon mark, Tanah Basah, affix fudin, Grafixpoint, Nikita Bolubev, Arkinasi, icon mart, Ayub Irawan, nawicon, umeicon, bqlqn, inkubators, Ch.designer</small></p>`);}
+  const tf=G.titleSeen?'':' first';G.titleSeen=1;show(`<h1 class="cine${tf}">ZANE'S<br>QUEST</h1>
+  <div class="tmenu${tf}"><button onclick="startRun()">START RUN</button><button class="ghost" onclick="settingsScreen('title')">SETTINGS</button>
+  <p class="note">Mouse + keyboard or controller</p></div>`);}
 function startRun(seed,room){G.runSeed=(typeof seed==='number'&&seed>0)?seed:1+Math.floor(Math.random()*999999);G.lastHit=null;G.stopT=0;ensureAudio();P.hits=[];P.adsOn=false;G.heat=0;G.lv={};G.weapons=['rifle'];G.cur=0;G.prev=0;G.ammo={rifle:{mag:30,res:WEAP.rifle.start}};G.gunTip=0;for(const id of ['shotgun']){G.weapons.push(id);G.ammo[id]={mag:WEAP[id].mag,res:WEAP[id].start};}
   G.room=1;G.kills=0;tipReset();G.vapeOn=room>1?1:0;G.vapeCd=0;G.vapeT=-1;G.vapeIntroT=-1;G.vapeTipT=-1;G.vapeNoT=0;G.throwing=0;G.grenCd=0;G.gq=[0,0];G.grenNoT=0;G.grens=[];$('vapeimg').style.display='none';$('vsmoke').innerHTML='';G.ember=0;SW.on=false;SW.state='';G.runTime=0;P.hp=100;P.dashCh=2;P.dashCd=0;P.inv=0;P.dashT=0;P.hurtT=0;P.reloadT=0;P.ads=0;P.raiseT=0;P.punch=0;
   if(room>1){G.room=room;}
@@ -3407,28 +3423,22 @@ function win(){G.state='win';firing=false;releaseLock();amb(null);
 function pause(){if(G.state!=='play')return;G.state='pause';firing=false;P.adsHeld=false;
   show(`<h2>PAUSED</h2>${buildHtml()}
   <button onclick="resume()">RESUME</button>${G.custom?'<button class="ghost" onclick="openEditor()">EDIT MAP</button>':''}<button class="ghost" onclick="settingsScreen('pause')">SETTINGS</button><button class="ghost" onclick="toTitle()">ABANDON RUN</button>`);}
-function settingsScreen(back,keep){G.setBack=back;const rng=(k,mn,mx)=>`<input type="range" min="${mn}" max="${mx}" step="0.05" value="${SET[k]}" oninput="setVal('${k}',this.value)"><b id="v_${k}">${(+SET[k]).toFixed(2)}</b>`;
-  show(`<h2>SETTINGS</h2><div class="set">
-  <div class="row"><span>AIM DOWN SIGHTS</span><button class="opt" onclick="setOpt('adsToggle')">${SET.adsToggle?'TOGGLE':'HOLD'}</button></div>
-  <div class="row"><span>MOUSE SENSITIVITY</span>${rng('sens',.2,3)}</div>
-  <div class="row"><span>CONTROLLER LOOK SPEED</span>${rng('padSens',.3,3)}</div>
-  <div class="row"><span>AIM ASSIST</span><button class="opt" onclick="SET.aim=((SET.aim|0)+1)%3;saveSet();settingsScreen(G.setBack,true)">${['OFF','LOW','MED'][SET.aim|0]}</button></div>
-  <div class="row"><span>INVERT LOOK Y</span><button class="opt" onclick="setOpt('invertY')">${SET.invertY?'ON':'OFF'}</button></div>
-  <div class="row"><span>PIXEL RESOLUTION</span><button class="opt" onclick="cycleRes()">${SET.res}</button></div>
-  <div class="row"><span>SHOW FPS</span><button class="opt" onclick="setOpt('fps')">${SET.fps?'ON':'OFF'}</button></div>
-  <div class="row"><span>CRT FILTER</span><button class="opt" onclick="setOpt('crtOn')">${SET.crtOn?'ON':'OFF'}</button></div>
-  <div class="row"><span>CRT STRENGTH</span><input type="range" min="0" max="1" step="0.05" value="${SET.crt}" oninput="setVal('crt',this.value)"><b id="v_crt">${Math.round(SET.crt*100)}%</b></div>
-  <div class="row"><span>REDUCE FLASHING</span><button class="opt" onclick="setOpt('calm')">${SET.calm?'ON':'OFF'}</button></div>
-  <div class="row"><span>DAMAGE NUMBERS</span><button class="opt" onclick="setOpt('dmgNums')">${SET.dmgNums?'ON':'OFF'}</button></div>
-  <div class="row"><span>VOLUME</span><input type="range" min="0" max="1" step="0.05" value="${SET.vol}" oninput="setVal('vol',this.value)"><b id="v_vol">${Math.round(SET.vol*100)}%</b></div>
-  <div class="row"><span>MUSIC</span><button class="opt" onclick="MUS.on=!MUS.on;settingsScreen(G.setBack,true)">${MUS.on?'ON':'OFF'}</button></div>
-  <div class="row"><span>AMBIENCE</span><input type="range" min="0" max="1" step="0.05" value="${SET.amb}" oninput="setVal('amb',this.value)"><b id="v_amb">${Math.round(SET.amb*100)}%</b></div>
-  <div class="row"><span>SCREEN SHAKE</span><input type="range" min="0" max="1" step="0.05" value="${SET.shake}" oninput="setVal('shake',this.value)"><b id="v_shake">${Math.round(SET.shake*100)}%</b></div>
-  <div class="row"><span>CONTROLLER</span><b style="min-width:0">${PAD.connected?PAD.name+(PAD.std===false?' ⚠':''):'NOT DETECTED · PRESS ANY BUTTON'}</b></div>
-  <div class="row"><span>LAYOUT</span><b id="padSt" style="min-width:0;white-space:pre-line;text-align:right;font-size:9px;line-height:1.7">—</b></div>
-  <div class="row"><span>FIX CONTROLLER</span><span><button class="opt" onclick="padReconnect()">RECONNECT</button> <button class="opt" onclick="padLearnToggle()">LEARN</button> <button class="opt" onclick="padMapReset()">RESET</button></span></div>
+function settingsScreen(back,keep,tab){if(back!==undefined)G.setBack=back;if(tab)G.setTab=tab;const T=G.setTab||'game';const rng=(k,mn,mx)=>`<input type="range" min="${mn}" max="${mx}" step="0.05" value="${SET[k]}" oninput="setVal('${k}',this.value)"><b id="v_${k}">${(+SET[k]).toFixed(2)}</b>`;
+  const pct=k=>`<input type="range" min="0" max="1" step="0.05" value="${SET[k]}" oninput="setVal('${k}',this.value)"><b id="v_${k}">${Math.round(SET[k]*100)}%</b>`;
+  const R=(l,c)=>`<div class="row"><span>${l}</span>${c}</div>`,O=(k)=>`<button class="opt" onclick="setOpt('${k}')">${SET[k]?'ON':'OFF'}</button>`;
+  const P={game:R('AIM DOWN SIGHTS',`<button class="opt" onclick="setOpt('adsToggle')">${SET.adsToggle?'TOGGLE':'HOLD'}</button>`)+R('AIM ASSIST',`<button class="opt" onclick="SET.aim=((SET.aim|0)+1)%3;saveSet();settingsScreen(undefined,true)">${['OFF','LOW','MED'][SET.aim|0]}</button>`)+R('DAMAGE NUMBERS',O('dmgNums'))+R('SCREEN SHAKE',pct('shake')),
+   controls:R('MOUSE SENSITIVITY',rng('sens',.2,3))+R('CONTROLLER LOOK SPEED',rng('padSens',.3,3))+R('INVERT LOOK Y',`<button class="opt" onclick="setOpt('invertY')">${SET.invertY?'ON':'OFF'}</button>`)
+     +R('CONTROLLER',`<b style="min-width:0">${PAD.connected?PAD.name+(PAD.std===false?' ⚠':''):'NOT DETECTED · PRESS ANY BUTTON'}</b>`)
+     +R('LAYOUT','<b id="padSt" style="min-width:0;white-space:pre-line;text-align:right;font-size:9px;line-height:1.7">—</b>')
+     +R('FIX CONTROLLER','<span><button class="opt" onclick="padReconnect()">RECONNECT</button> <button class="opt" onclick="padLearnToggle()">LEARN</button> <button class="opt" onclick="padMapReset()">RESET</button></span>'),
+   display:R('PIXEL RESOLUTION',`<button class="opt" onclick="cycleRes()">${SET.res}</button>`)+R('CRT FILTER',O('crtOn'))+R('CRT STRENGTH',pct('crt'))+R('REDUCE FLASHING',O('calm'))+R('SHOW FPS',O('fps')),
+   audio:R('VOLUME',pct('vol'))+R('MUSIC',`<button class="opt" onclick="MUS.on=!MUS.on;settingsScreen(undefined,true)">${MUS.on?'ON':'OFF'}</button>`)+R('AMBIENCE',pct('amb')),
+   credits:'<div class="credits"><p><b>RIFLE MODEL</b>"SCAR-H" by DelthorGames · CC BY 4.0</p><p><b>ICONS</b>Flaticon: Aldo Cervantes, Magnific, icon mark, Tanah Basah, affix fudin, Grafixpoint, Nikita Bolubev, Arkinasi, icon mart, Ayub Irawan, nawicon, umeicon, bqlqn, inkubators, Ch.designer</p></div>'};
+  const TB=[['game','GAMEPLAY'],['controls','CONTROLS'],['display','DISPLAY'],['audio','AUDIO'],['credits','CREDITS']];
+  show(`<h2>SETTINGS</h2><div class="set"><div class="tabs">${TB.map(([k,l])=>`<button class="tab${k===T?' on':''}" onclick="settingsScreen(undefined,true,'${k}')">${l}</button>`).join('')}</div>
+  <div class="tpage">${P[T]}</div>
   </div><button data-back onclick="closeSettings()">BACK</button>`,keep);}
-function setOpt(k){SET[k]=!SET[k];saveSet();settingsScreen(G.setBack,true);}
+function setOpt(k){SET[k]=!SET[k];saveSet();settingsScreen(undefined,true);}
 function setVal(k,v){SET[k]=parseFloat(v);saveSet();const el=$('v_'+k);if(el)el.textContent=(k==='crt'||k==='shake'||k==='vol'||k==='amb')?Math.round(SET[k]*100)+'%':SET[k].toFixed(2);}
 function closeSettings(){if(G.setBack==='pause'){G.state='play';pause();}else titleScreen();}
 function resume(){hide();G.state='play';lock();}
