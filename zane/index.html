@@ -518,6 +518,10 @@ svg.cmap foreignObject .ico{width:100%;height:100%;color:var(--acc)}
 #vapewarn{font-size:18px}#vapewarn:before{width:38px;height:38px}
 
 .endline{max-width:600px;margin:8px auto 22px;padding:18px 28px;background:rgba(0,0,0,.78);box-shadow:inset 0 0 0 1px #3a2418,0 0 24px rgba(255,106,46,.18);clip-path:var(--chip);font:700 clamp(18px,3.4vw,26px)/1.45 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--ink);text-shadow:none}
+/* TGLBL_V1 */
+#tgA{width:180px;top:calc(50% - 62px)}
+#tgA .t{font:700 13px 'Chakra Petch',sans-serif;letter-spacing:.14em;margin-bottom:4px;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 1px #000}
+#tgA .b{height:5px;width:130px;margin:0 auto}
 </style>
 <!--pwa--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zane's Quest"><meta name="application-name" content="Zane's Quest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><script>if("serviceWorker"in navigator&&/^(jetercotton\.com|www\.jetercotton\.com|jeterbug\.github\.io)$/.test(location.hostname))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script><!--/pwa--></head>
 <body>
@@ -3289,7 +3293,7 @@ const s=S(),w=curW(),a=G.ammo[w.id];
   const scopeOn=w.id==='cannon'&&P.ads>.85,sc=$('scope');sc.style.opacity=scopeOn?clamp((P.ads-.85)/.15,0,1):0;
   sc.classList.toggle('dead',w.id==='cannon');$('adsv').style.opacity=G.state==='play'&&!scopeOn?(ease(P.ads)*.7).toFixed(3):0;arcRet(G.state==='play'&&!scopeOn&&w.id==='rifle'); // subtle edge blur while aiming
   sc.style.color=w.id==='cannon'?'#ff5a3a':bulletColor();
-  const cr=$('cross');cr.className=(w.id==='shotgun'?'sg':w.id==='cannon'?'cn':w.id==='rifle'?'rf':'')+(P.critT>0?' hit crit':P.hitT>0?' hit':'');cr.style.opacity=scopeOn?0:w.id==='rifle'?1-clamp((P.ads-.2)/.4,0,1):1; // rifle ADS: iron sights replace the crosshair
+  const cr=$('cross');{const cn=(w.id==='shotgun'?'sg':w.id==='cannon'?'cn':w.id==='rifle'?'rf':'')+(P.critT>0?' hit crit':P.hitT>0?' hit':'');if(cr.className!==cn)cr.className=cn;}cr.style.opacity=scopeOn?0:w.id==='rifle'?1-clamp((P.ads-.2)/.4,0,1):1; // rifle ADS: iron sights replace the crosshair
   if(w.id==='shotgun')cr.style.transform=`translate(-50%,-50%) scale(${P.ads>.7?.6:1})`;else cr.style.transform='translate(-50%,-50%)';
 }
 function relTo(id){const out=[];for(const c of COMBOS){let o=null;if(c.a===id)o=c.b;else if(c.b===id)o=c.a;if(o&&has(o))out.push({c,o});}return out;}
