@@ -500,6 +500,11 @@ svg.cmap foreignObject .ico{width:100%;height:100%;color:var(--acc)}
 #overlay button.ghost:hover,#overlay button.ghost.gpf{background:var(--acc)!important}
 .cmB{gap:10px;margin-top:6px}.cmB button{margin:0!important;width:auto}
 .row button.opt{clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.18em}
+
+/* UIPOLISH_V3: on-screen messages use the control-tip pill */
+.bn{display:table;margin:10px auto;padding:13px 28px 12px;background:rgba(0,0,0,.78);box-shadow:inset 0 0 0 1px #3a2418,0 0 24px rgba(255,106,46,.18);clip-path:var(--chip);font:700 20px 'Chakra Petch',sans-serif;letter-spacing:.24em;text-shadow:none;text-transform:uppercase}
+.bn:before,.bn:after{content:none}
+.bn small{font:600 12px 'Chakra Petch',sans-serif;letter-spacing:.14em;color:var(--mut);margin-top:6px;text-transform:none}
 </style>
 <!--pwa--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zane's Quest"><meta name="application-name" content="Zane's Quest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><script>if("serviceWorker"in navigator&&/^(jetercotton\.com|www\.jetercotton\.com|jeterbug\.github\.io)$/.test(location.hostname))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script><!--/pwa--></head>
 <body>
@@ -1402,7 +1407,7 @@ function updateRifts(dt){for(const r of G.rifts){r.t+=dt;
   G.rifts=G.rifts.filter(r=>r.t<r.life);}
 function drawRifts(){const RIM0=C('#ff5a1a'),RIM20=C('#ffb040'),CORE0=C('#14040f'),TRM=C('#2affd8'),TRM2=C('#b0fff0'),TCORE=C('#02100e'),VINE=C('#1e1410'),VE=[.12,.02,.01],THORN=C('#ff3a2a');
   for(const r of G.rifts){const gv=r.kind==='grave',RIM=gv?TRM:RIM0,RIM2=gv?TRM2:RIM20,CORE=gv?TCORE:CORE0;const g=clamp(r.t/r.open,0,1),fade=clamp((r.life-r.t)/.5,0,1),sc=(r.big?2.2:1)*(r.kind==='floor'||gv?1:.7),pul=.85+.15*Math.sin(G.time*14+r.rot);
-    const gs=ease(g)*fade;if(gs<=.01)continue;{PO.k=1;const zs=gs*(r.big?1.15:.8);if(portalDraw(r.x,r.y+.4*zs,r.z,5.4*zs)){if(Math.random()<.5)burst(r.x+rnd(-1.4,1.4)*zs,r.y+rnd(.2,2.8)*zs,r.z+rnd(-.4,.4),pick(FKP[1]),1,.6,1.2,.08,1.5);continue;}}
+    const gs=ease(g)*fade;if(gs<=.01)continue;{PO.k=3;const zs=gs*(r.big?1.15:.8);const pok=portalDraw(r.x,r.y+.4*zs,r.z,5.4*zs);PO.k=1;if(pok){if(Math.random()<.5)burst(r.x+rnd(-1.4,1.4)*zs,r.y+rnd(.2,2.8)*zs,r.z+rnd(-.4,.4),pick(FKP[1]),1,.6,1.2,.08,1.5);continue;}}
     box(r.x,r.y+.02,r.z,2.9*sc*gs*pul,.03,2.9*sc*gs*pul,r.rot,0,0,flk()?RIM:RIM2,null,-1,1,true,MESH.t);
     box(r.x,r.y+.035,r.z,2.2*sc*gs,.03,2.2*sc*gs,r.rot,0,0,CORE,null,-1,1,true,MESH.t);
     for(let i=0;i<7;i++){const a=r.rot+i*.9,l=(1.1+(i%3)*.4)*sc*gs;box(r.x+Math.cos(a)*(1.1*sc*gs+l/2),r.y+.03,r.z+Math.sin(a)*(1.1*sc*gs+l/2),l,.03,.07,-a,0,0,RIM,null,-1,1,true);}
@@ -2878,7 +2883,7 @@ void main(){vec2 q=vU*2.-1.;q.y=-q.y;float r=length(q);if(r>1.)discard;{float sa
  float c=n*.55+n2*.55;
  float hole=smoothstep(.15,.30,r+(n2-.5)*.14);
  float ring=exp(-pow((r-.36)/.15,2.))*1.05;
- vec3 deep=vec3(.06,.09,.17),mid=vec3(.26,.40,.62),hi=vec3(.85,.92,1.);if(uK<.5){deep=vec3(.14,.02,.02);mid=vec3(.62,.12,.08);hi=vec3(1.,.72,.6);}if(uK>1.5){deep=vec3(.0,.08,.02);mid=vec3(.12,.5,.14);hi=vec3(.75,1.,.7);}
+ vec3 deep=vec3(.06,.09,.17),mid=vec3(.26,.40,.62),hi=vec3(.85,.92,1.);if(uK<.5){deep=vec3(.14,.02,.02);mid=vec3(.62,.12,.08);hi=vec3(1.,.72,.6);}if(uK>1.5&&uK<2.5){deep=vec3(.0,.08,.02);mid=vec3(.12,.5,.14);hi=vec3(.75,1.,.7);}if(uK>2.5){deep=vec3(.16,.03,.0);mid=vec3(1.,.38,.1);hi=vec3(1.,.82,.55);}
  vec3 col=mix(deep,mid,smoothstep(.25,.75,c));col=mix(col,hi,smoothstep(.55,.95,c)*(.35+ring*.65));
  col+=hi*ring*(c*.4+.04);col*=hole*(1.-.35*smoothstep(.6,1.,r));
  float edge=1.-smoothstep(.62,1.,r+(n-.5)*.25);float b=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453);if(b>edge)discard;
