@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{%- if page.layout == "post" -%}
+  {%- assign doc_title = page.title | append: " · Jeter Cotton" -%}
+  {%- assign doc_desc = page.description | default: page.excerpt | strip_html | normalize_whitespace | truncate: 160 -%}
+{%- else -%}
+  {%- assign doc_title = page.title -%}
+  {%- assign doc_desc = page.description | default: site.description -%}
+{%- endif %}
+<title>{{ doc_title | escape }}</title>
+<meta name="description" content="{{ doc_desc | escape }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta name="author" content="Jeter Cotton">
+<meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta property="og:title" content="{{ page.title | escape }}">
+<meta property="og:description" content="{{ doc_desc | escape }}">
+<meta property="og:site_name" content="Jeter Cotton">
+<meta property="og:image" content="https://jetercotton.com/images/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+{%- if page.layout == "post" %}
+<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+{%- if page.last_modified_at %}<meta property="article:modified_time" content="{{ page.last_modified_at | date_to_xmlschema }}">{% endif %}
+<meta property="article:author" content="https://jetercotton.com/">
+{%- endif %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page.title | escape }}">
+<meta name="twitter:description" content="{{ doc_desc | escape }}">
+<meta name="twitter:image" content="https://jetercotton.com/images/og-card.jpg">
+<link rel="alternate" type="application/atom+xml" title="Jeter Cotton · Blog" href="/blog/feed.xml">
+{%- if page.layout == "post" %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ doc_desc | jsonify }},"datePublished":"{{ page.date | date_to_xmlschema }}","dateModified":"{{ page.last_modified_at | default: page.date | date_to_xmlschema }}","url":"{{ page.url | absolute_url }}","mainEntityOfPage":"{{ page.url | absolute_url }}","image":"https://jetercotton.com/images/og-card.jpg","wordCount":{{ content | number_of_words }},"inLanguage":"en-US","author":{"@type":"Person","name":"Jeter Cotton","url":"https://jetercotton.com/","jobTitle":"Director of Project Management","sameAs":["https://linkedin.com/in/jeter-cotton"]},"publisher":{"@type":"Person","name":"Jeter Cotton","url":"https://jetercotton.com/"}}
+</script>
+{%- else %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Blog","name":"Jeter Cotton · Blog","description":{{ doc_desc | jsonify }},"url":"{{ page.url | absolute_url }}","inLanguage":"en-US","author":{"@type":"Person","name":"Jeter Cotton","url":"https://jetercotton.com/"}}
+</script>
+{%- endif %}
+<meta name="theme-color" content="#f7f2e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f2023" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f47a45'/%3E%3Ctext x='16' y='21.5' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='%232a1206' text-anchor='middle'%3EJC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/">Jeter Cotton</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Portfolio</a> / {% if page.layout == "post" %}<a href="/blog/">Blog</a>{% else %}<b>Blog</b>{% endif %}</nav>
+  <div class="top-r">
+    <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark mode" title="Light / dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="sun" cx="12" cy="12" r="6"/><path class="moon" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <a class="btn btn-ghost btn-sm" href="/Jeter_Cotton_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+    <a class="btn btn-accent btn-sm" href="/#contact">Contact</a>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+{{ content }}
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-lead"><h2>Let's build something that runs itself.</h2><p>Open to director-level delivery and operations roles.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="/">Portfolio</a></li><li><a href="/blog/">Blog</a></li><li><a href="/blog/feed.xml">RSS feed</a></li></ul></div>
+    <div><h4>Connect</h4><ul><li><a href="https://linkedin.com/in/jeter-cotton" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="/#contact">Contact form</a></li><li><a href="/Jeter_Cotton_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li></ul></div>
+  </div>
+  <div class="foot-meta"><span>© {{ site.time | date: "%Y" }} Jeter Cotton</span><span>jetercotton.com</span></div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme'),mq=matchMedia('(prefers-color-scheme: dark)');
+  function dark(){return root.dataset.theme?root.dataset.theme==='dark':mq.matches}
+  function sync(){btn.classList.toggle('is-dark',dark())}
+  sync();mq.addEventListener('change',sync);
+  btn.addEventListener('click',function(){root.dataset.theme=dark()?'light':'dark';sync()});
+})();
+</script>
+</body>
+</html>
