@@ -17,7 +17,7 @@ That gap is the whole point. Instead of planning the full game up front, I got s
 
 ## Shipping almost every day
 
-Between November 22 and November 30, the game got updates on seven different days, with over 80 individual changes. Some were big: a new heavy enemy, a three-phase boss fight, controller support, a shared leaderboard. Most were small: walking about 16% slower so rooms feel less cramped, making one enemy's boulder throw hit 20% softer, fixing a stutter when the first portal opens.
+Between November 22 and November 30, the game got updates on seven different days, with more than 70 individual changes. Some were big: a new heavy enemy, a three-phase boss fight, controller support, a shared leaderboard. Most were small: walking about 16% slower so rooms feel less cramped, making one enemy's boulder throw hit 20% softer, fixing a stutter when the first portal opens.
 
 The small ones mattered just as much. A game feels good because of hundreds of little adjustments, and you only find them by playing.
 
@@ -33,6 +33,6 @@ The small ones mattered just as much. A game feels good because of hundreds of l
 
 ## What AI changes, and what it doesn't
 
-The AI made it possible for one person with a day job to build a 3D game in their spare time. It writes code fast, and it can take a request like "make the boss attack from the air in his last phase" and turn it into something I can play an hour later.
+The AI made it possible for one person with a day job to build a 3D game in their spare time. It writes code fast, and it can take a request like "make the boss attack from the air in his last phase" and turn it into something I can play and judge the same day.
 
 What it doesn't do is decide what makes the game fun. That still takes someone playing every build, noticing what feels off and choosing what to work on next. In other words, it still takes a project manager.
