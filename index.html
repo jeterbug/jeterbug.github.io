@@ -6,6 +6,7 @@
 <title>Jeter Cotton · Director of Project Management</title>
 <meta name="description" content="Jeter Cotton is a Director of Project Management who turns messy agency operations into simple systems and builds AI agents that take admin off the team's plate.">
 <link rel="canonical" href="https://jetercotton.com/">
+<link rel="alternate" type="application/atom+xml" title="Jeter Cotton · Blog" href="/blog/feed.xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jetercotton.com/">
 <meta property="og:title" content="Jeter Cotton · Director of Project Management">
@@ -552,6 +553,7 @@ body.locked{overflow:hidden}
   <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
   <symbol id="i-skills" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-blog" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M12 20h8"/></symbol>
   <symbol id="i-resume" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/></symbol>
   <symbol id="i-in" viewBox="0 0 24 24"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></symbol>
   <symbol id="i-collapse" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></symbol>
@@ -597,6 +599,7 @@ body.locked{overflow:hidden}
       <ul>
         <li><a class="nav-link" href="https://linkedin.com/in/jeter-cotton" target="_blank" rel="noopener" title="LinkedIn"><svg class="i fill"><use href="#i-in"/></svg><span class="txt">LinkedIn</span></a></li>
         <li><a class="nav-link" href="Jeter_Cotton_Resume.pdf" target="_blank" rel="noopener" title="Resume (PDF)"><svg class="i"><use href="#i-resume"/></svg><span class="txt">Resume</span></a></li>
+        <li><a class="nav-link" href="/blog/" title="Blog"><svg class="i"><use href="#i-blog"/></svg><span class="txt">Blog</span></a></li>
       </ul>
     </div>
   </aside>
@@ -712,7 +715,7 @@ body.locked{overflow:hidden}
     <footer class="foot" id="foot">
       <div class="foot-in">
         <div class="foot-lead"><h2>Let's build something that runs itself.</h2><p>Open to director-level delivery and operations roles.</p></div>
-        <div><h4>Explore</h4><ul><li><a href="#work">Work</a></li><li><a href="#experience">Experience</a></li><li><a href="#about">About</a></li><li><a href="#skills">Skills</a></li></ul></div>
+        <div><h4>Explore</h4><ul><li><a href="#work">Work</a></li><li><a href="#experience">Experience</a></li><li><a href="#about">About</a></li><li><a href="#skills">Skills</a></li><li><a href="/blog/">Blog</a></li></ul></div>
         <div><h4>Connect</h4><ul><li><a href="https://linkedin.com/in/jeter-cotton" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="#contact">Contact form</a></li><li><a href="Jeter_Cotton_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li><li><a href="/video-game/" target="_blank" rel="noopener">Side Project <span aria-hidden="true">↗</span></a></li></ul></div>
         <div><h4>Based in</h4><ul><li><span>Lubbock, TX</span></li><li><span>Open to remote</span></li></ul></div>
       </div>
@@ -1174,6 +1177,7 @@ const ITEMS=[
   {g:'Actions',n:'Copy email address',ic:'i-copy',hint:EMAIL,run:()=>{hideLayer();copyEmail()}},
   {g:'Actions',n:'Open resume (PDF)',ic:'i-resume',hint:'New tab',href:'Jeter_Cotton_Resume.pdf'},
   {g:'Actions',n:'LinkedIn profile',ic:'i-in',hint:'New tab',href:'https://linkedin.com/in/jeter-cotton'},
+  {g:'Actions',n:'Blog',ic:'i-blog',hint:'Posts',run:()=>{location.href='/blog/'}},
   {g:'Actions',n:'Side Project',ic:'i-spark',hint:'New tab',href:'/video-game/'},
   {g:'Actions',n:'Switch light / dark',ic:'i-sun',hint:'Theme',run:()=>{hideLayer();document.getElementById('theme').click()}}
 ];

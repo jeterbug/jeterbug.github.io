@@ -1,0 +1,25 @@
+---
+layout: blog
+title: Blog · Jeter Cotton
+description: Notes from Jeter Cotton on running agency projects, fixing operations and putting AI agents to work.
+---
+<header class="blog-head">
+  <p class="eyebrow">Blog</p>
+  <h1>Notes from the work</h1>
+  <p class="dek">What I've learned running projects at an agency, fixing how work moves, and putting AI agents to work. New posts about twice a month. <a href="/blog/feed.xml">RSS</a></p>
+</header>
+{%- if site.posts.size > 0 %}
+<ol class="post-list">
+  {%- for post in site.posts %}
+  <li>
+    <a href="{{ post.url }}">
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+      <h2>{{ post.title }}</h2>
+      <p>{{ post.description | default: post.excerpt | strip_html | truncate: 180 }}</p>
+    </a>
+  </li>
+  {%- endfor %}
+</ol>
+{%- else %}
+<p class="empty">The first post is on its way.</p>
+{%- endif %}

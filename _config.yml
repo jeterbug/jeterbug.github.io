@@ -1,0 +1,42 @@
+# Jekyll config for jetercotton.com (GitHub Pages).
+# Only the blog uses Jekyll templates. Every other page is plain HTML with no
+# front matter, so Jekyll copies it untouched.
+title: Jeter Cotton
+description: Notes on project management, agency operations and AI workflow automation from Jeter Cotton.
+url: https://jetercotton.com
+baseurl: ""
+lang: en_US
+author:
+  name: Jeter Cotton
+  url: https://jetercotton.com/
+
+permalink: /blog/:title/
+markdown: kramdown
+kramdown:
+  input: GFM
+
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+
+feed:
+  path: blog/feed.xml
+
+exclude:
+  - BLOGGING.md
+  - README.md
+
+# Keep the sitemap to the portfolio and the blog.
+defaults:
+  - scope: {path: "dashboard"}
+    values: {sitemap: false}
+  - scope: {path: "walker"}
+    values: {sitemap: false}
+  - scope: {path: "zane"}
+    values: {sitemap: false}
+  - scope: {path: "video-game"}
+    values: {sitemap: false}
+  - scope: {path: "Jeter_Cotton_Resume.pdf"}
+    values: {sitemap: false}
+  - scope: {path: "", type: posts}
+    values: {layout: post}
