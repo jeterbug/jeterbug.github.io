@@ -41,6 +41,10 @@ a{color:inherit}
 .btn-ghost{background:var(--panel);border-color:var(--line)}
 @media (max-width:620px){.crumbs,.btn-ghost{display:none}}
 
+/* reading progress bar (post pages) */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;pointer-events:none}
+.progress span{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .1s linear}
+
 /* page column */
 .wrap{flex:1;width:100%;max-width:720px;margin-inline:auto;padding:clamp(40px,7vw,80px) clamp(18px,4vw,24px) 88px}
 .eyebrow,.meta{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin:0 0 14px}

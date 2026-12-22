@@ -1,6 +1,7 @@
 ---
 layout: blog
 ---
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
 <article class="post">
   <header class="post-head">
     <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time> · {{ content | number_of_words | divided_by: 220 | plus: 1 }} min read</p>
@@ -21,3 +22,16 @@ layout: blog
     <a class="back" href="/blog/">← All posts</a>
   </footer>
 </article>
+<script>
+(function(){
+  var bar=document.getElementById('progress'),post=document.querySelector('.post'),ticking=false;
+  function update(){
+    ticking=false;
+    var top=post.offsetTop,total=post.offsetHeight-innerHeight;
+    var p=total>0?Math.min(1,Math.max(0,(scrollY-top+80)/total)):1;
+    bar.style.transform='scaleX('+p+')';
+  }
+  function req(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
+  addEventListener('scroll',req,{passive:true});addEventListener('resize',req);update();
+})();
+</script>
