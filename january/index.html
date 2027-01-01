@@ -122,6 +122,7 @@ svg.k{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stro
 .tk[data-s=ready] .m::after{animation:shine 1.5s .7s var(--out)}@keyframes shine{to{transform:translateX(330%)}}
 .tk .ico{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
 .tk strong{display:block;font-weight:600}.tk .m small{display:block;font-size:14px;color:var(--ink-2);margin-top:1px;line-height:1.3}
+.tk em{display:block;font-style:normal;font-size:14px;font-weight:600;color:var(--gold);margin-top:2px;line-height:1.3}.tk em:empty{display:none}
 .tk .s:active{transform:translateX(5px) rotate(3deg)}
 .tk[data-s=used] .s,.tk[data-s=over] .s{transform:translateX(5px) rotate(4deg)}
 .tk[data-s=used],.tk[data-s=past]{--tk1:color-mix(in srgb,var(--ink) 9%,transparent);--tk2:color-mix(in srgb,var(--ink) 6%,transparent);--gold:var(--ink-2)}
@@ -392,11 +393,12 @@ function draw(){
 
   /* cheat meal ticket */
   const T=$('tk');T.hidden=now<1;
-  if(!T._r){T._r=1;T.innerHTML=`<div class="m"><span class="ico">${TICKET}</span><span><strong>Cheat meal</strong><small></small></span></div><button class="s" data-h="cheat" data-v="y"></button>`;}
+  if(!T._r){T._r=1;T.innerHTML=`<div class="m"><span class="ico">${TICKET}</span><span><strong>Cheat meal</strong><small></small><em></em></span></div><button class="s" data-h="cheat" data-v="y"></button>`;}
   const last=w+7>DAYS,day=d=>d===now&&!ended?'today':f(d,{weekday:'long'}),ud=[];for(let d=Math.max(1,w);d<w+7&&d<=DAYS;d++)if(has(me,d,'cheat'))ud.push(d);
   const st=over1?'over':ch?'used':cu>=cfg.cheatsPerWeek?'past':'ready',tw=w===mon(now)&&!ended;
   T.dataset.s=st;
-  T.querySelector('small').textContent=st==='ready'?(tw?`${cfg.cheatsPerWeek-cu} available this week`:'Not used that week'):st==='over'?'Extra one, so no eating point this day':`Used ${day(st==='used'?sel:ud[0])}${last||!tw?'':'. New one Monday'}`;
+  T.querySelector('small').textContent=st==='ready'?(tw?`${cfg.cheatsPerWeek-cu} available`:'Not used that week'):st==='over'?'Extra one, so no eating point this day':`Used ${day(st==='used'?sel:ud[0])}`;
+  const rs=T.querySelector('em');rs.textContent=!tw||st==='over'?'':last?(st==='ready'?'Last one this month':''):now===w+6?'Resets tomorrow':`Resets ${f(w+7,{weekday:'long'})}, ${f(w+7,{month:'short',day:'numeric'})}`;
   const sb=T.lastChild;sb.textContent=ch?'Undo':st==='past'?'Had another':'Use it';sb.setAttribute('aria-label',ch?'Undo cheat meal':st==='past'?'Log another cheat meal':'Use cheat meal');
 
   /* progress */
@@ -427,7 +429,7 @@ function draw(){
   $('key').textContent=`${N[0]} is the outer ring, ${N[1]} the inner. Tap a day to open it.`;
   set($('rules'),[`Each daily habit is 1 point: ${cfg.daily.map(x=>esc(x.label.toLowerCase())+(x.only===undefined?'':` (${esc(N[x.only])} only)`)).join(', ')}.`,
     `Each workout is ${cfg.workoutPoints} points, up to ${cfg.workoutsPerWeek} per week, Monday to Sunday. Log one per day.`,
-    'You each get one cheat meal ticket a week. Using it is free: you can still say Yes to eating healthy that day. An extra cheat meal means no eating point for that day.',
+    'You each get one cheat meal ticket a week. It resets every Monday, and unused tickets don’t carry over. Using it is free: you can still say Yes to eating healthy that day. An extra cheat meal means no eating point for that day.',
     'January 1 to 3 is a warm-up: daily habits count, workouts don’t yet.',
     'A streak counts days in a row with every daily habit done.',
     'A No only costs that point. Tap an answer again to clear it, and go back to fix any past day.'].map(x=>`<li>${x}</li>`).join(''));
