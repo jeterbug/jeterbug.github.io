@@ -36,6 +36,8 @@ defaults:
     values: {sitemap: false}
   - scope: {path: "video-game"}
     values: {sitemap: false}
+  - scope: {path: "january"}
+    values: {sitemap: false}
   - scope: {path: "Jeter_Cotton_Resume.pdf"}
     values: {sitemap: false}
   - scope: {path: "", type: posts}
