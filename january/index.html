@@ -137,14 +137,16 @@ svg.k{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stro
 .card{padding:16px}
 .h{display:flex;align-items:center;gap:8px;margin-bottom:14px}.h h2{flex:1}.h h2 small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--ink-2);margin-top:2px}
 .ar{width:38px;height:38px;border-radius:50%;background:var(--fill);display:grid;place-items:center;position:relative}.ar::after{content:"";position:absolute;inset:-4px}.ar:disabled{opacity:.35;cursor:default}
-.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:158px;margin-bottom:12px}
-.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font-size:12px;color:var(--ink-2)}
-.bars b{font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:3px}
-.bars i{width:100%;max-width:30px;border-radius:6px;background:linear-gradient(var(--cb),var(--c));height:0;transition:height .8s var(--out)}
-.bars i.z{height:3px;background:var(--well);border-radius:2px}.bars span{margin-top:6px}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:8px}
+.bars div{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--ink-2)}
+.bars b{height:18px;font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.bars u{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;width:100%;max-width:38px;height:84px;border-radius:9px;background:var(--fill);overflow:hidden}
+.bars .f u{opacity:.5}
+.bars i{border-radius:4px;background:linear-gradient(var(--cb),var(--c));height:0;transition:height .8s var(--out)}
+.bars span{margin-top:6px}
 .tb{display:grid;grid-template-columns:1.15fr 1fr 1fr;align-items:center;font-size:16px}
-.tb>*{min-height:44px;display:flex;align-items:center;border-top:1px solid var(--line)}.tb>:nth-child(-n+3){border-top:0}
-.tb .l{color:var(--ink-2);font-size:15px}.tb b{font-weight:600}.tb svg{width:19px;height:19px;stroke-width:1.9;margin-right:6px;color:var(--ink-2)}.tb .ok svg{color:var(--gold)}
+.tb>*{min-height:40px;display:flex;align-items:center;border-top:1px solid var(--line)}.tb>:nth-child(-n+3){border-top:0}
+.tb{margin-bottom:-8px}.tb .l{color:var(--ink-2);font-size:15px}.tb b{font-weight:600}.tb svg{width:19px;height:19px;stroke-width:1.9;margin-right:6px;color:var(--ink-2)}.tb .ok svg{color:var(--gold)}
 .tb .who{gap:7px;font-weight:600}.tb .who .av{width:24px;height:24px;font-size:12px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 5px;justify-items:center}
 .cal .wd{font-size:12px;color:var(--ink-2)}
@@ -407,11 +409,11 @@ function draw(){
   const cur=mon(Math.max(1,now)),v=wkv===null?cur:wkv;
   $('wkname').textContent=v<1?'Warm-up weekend':v===cur&&!ended?'This week':'Week '+((v-4)/7+1);
   $('wkrange').textContent=f(Math.max(1,v),{month:'short',day:'numeric'})+' to '+f(v+6,{day:'numeric'});
-  $('wp').disabled=v<1;$('wn').disabled=v>=cur;$('wp').onclick=()=>{wkv=v-7;draw();};$('wn').onclick=()=>{wkv=v+7===cur?null:v+7;draw();};
-  const top=S.p[0].n+S.p[1].n+2*cfg.workoutPoints;let bh='';
-  for(let d=v;d<v+7;d++){const a=d<1?0:S.p[0].day[d],b=d<1?0:S.p[1].day[d];
-    bh+=d<1?'<div></div>':`<div role="img" aria-label="${f(d,{weekday:'long'})}: ${esc(N[0])} ${a}, ${esc(N[1])} ${b}">${a+b?`<b>${a+b}</b>`:''}${b?`<i class="c1" data-p="${b/top*100}"></i>`:''}${a?`<i class="c0" data-p="${a/top*100}"></i>`:''}${a+b?'':'<i class="z"></i>'}<span>${f(d,{weekday:'narrow'})}</span></div>`;}
-  if($('bars')._h!==bh){const fresh=$('bars')._h===undefined||$('bars')._h===null||$('bars')._w!==v;set($('bars'),bh);$('bars')._w=v;const bars=[...$('bars').querySelectorAll('[data-p]')],fill=()=>bars.forEach((x,i)=>{x.style.transitionDelay=fresh?i*28+'ms':'0s';x.style.height=x.dataset.p*1.12+'px';});void $('bars').offsetWidth;fill();}
+  $('wp').hidden=$('wn').hidden=cur<1;$('wp').disabled=v<1;$('wn').disabled=v>=cur;$('wp').onclick=()=>{wkv=v-7;draw();};$('wn').onclick=()=>{wkv=v+7===cur?null:v+7;draw();};
+  const top=S.p[0].n+S.p[1].n+(v<1?0:2*cfg.workoutPoints);let bh='';
+  for(let d=Math.max(1,v);d<v+7;d++){const a=S.p[0].day[d],b=S.p[1].day[d];
+    bh+=`<div role="img" class="${d>now?'f':''}" aria-label="${f(d,{weekday:'long'})}: ${esc(N[0])} ${a}, ${esc(N[1])} ${b}"><b>${d>now?'':a+b}</b><u>${b?`<i class="c1" data-p="${b/top*100}"></i>`:''}${a?`<i class="c0" data-p="${a/top*100}"></i>`:''}</u><span>${f(d,{weekday:v<1?'short':'narrow'})}</span></div>`;}
+  if($('bars')._h!==bh){const fresh=$('bars')._h===undefined||$('bars')._h===null||$('bars')._w!==v;set($('bars'),bh);$('bars')._w=v;const bars=[...$('bars').querySelectorAll('[data-p]')],fill=()=>bars.forEach((x,i)=>{x.style.transitionDelay=fresh?i*28+'ms':'0s';x.style.height=x.dataset.p+'%';});void $('bars').offsetWidth;fill();}
   const two=(l,g)=>`<span class="l">${l}</span>`+S.p.map(g).join('');
   set($('ppl'),'<span></span>'+S.p.map((x,i)=>`<span class="who">${av(i)}${esc(N[i])}</span>`).join('')
     +two('Workouts',x=>`<span><b>${x.wk[v]||0}</b>${v<1?'':'&nbsp;of '+cfg.workoutsPerWeek}</span>`)
