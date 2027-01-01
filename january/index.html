@@ -170,6 +170,15 @@ svg.k{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stro
 .edge.b{bottom:0;height:calc(92px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg1))}
 .edge.t{top:0;height:calc(66px + env(safe-area-inset-top,0px));background:linear-gradient(var(--bg0) 25%,transparent);opacity:0;transition:opacity .25s}.scrolled .edge.t{opacity:1}
 
+/* reminder sheet */
+.rp{color:var(--ink-2);margin-bottom:8px}.rm{color:var(--ink-2);font-size:15px;text-align:center;margin-top:12px;min-height:21px}
+.rr{display:flex;align-items:center;justify-content:space-between;min-height:58px;border-top:1px solid var(--line);font-weight:600}
+.rr input{font:600 17px/1 -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--fill);border:0;border-radius:12px;height:40px;padding:0 12px;-webkit-appearance:none;appearance:none}
+.sw{width:58px;height:34px;border-radius:17px;background:var(--well);padding:3px;transition:background .3s;position:relative}.sw::after{content:"";position:absolute;inset:-6px}
+.sw i{display:block;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .5s var(--spring)}
+.sw[aria-checked=true]{background:#34c759}.sw[aria-checked=true] i{transform:translateX(24px)}.sw:disabled{opacity:.5}
+.test{width:100%;min-height:50px;border-radius:25px;background:var(--fill);font-weight:600;margin-top:6px}.test:disabled{opacity:.5}
+
 /* menu and sheet */
 .menu{position:fixed;z-index:31;top:calc(64px + env(safe-area-inset-top,0px));right:max(16px,calc(50vw - 244px));width:246px;padding:8px;transform-origin:90% 0;animation:pop .45s var(--spring)}
 @keyframes pop{from{opacity:0;transform:scale(.4)}}
@@ -229,6 +238,11 @@ dialog ul{margin:0;padding:0;list-style:none}dialog li{padding:12px 0;border-top
 <div class="scrim" id="scrim" hidden></div>
 <div class="menu glass nav tint" id="menu" hidden></div>
 <dialog class="glass nav tint" id="sheet" aria-labelledby="sh"><div class="h"><h2 id="sh">How points work</h2><button class="ar press" id="shx" aria-label="Close"><svg class="k" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><ul id="rules"></ul></dialog>
+<dialog class="glass nav tint" id="rsheet" aria-labelledby="rh"><div class="h"><h2 id="rh">Daily reminder</h2><button class="ar press" id="rx" aria-label="Close"><svg class="k" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+  <p class="rp">One notification a day to check in. It skips days you’ve already finished.</p>
+  <div class="rr"><span id="rl">Remind me</span><button class="sw" id="rs" role="switch" aria-checked="false" aria-labelledby="rl"><i></i></button></div>
+  <label class="rr" id="rtr"><span>Time</span><input type="time" id="rt" value="20:00" required></label>
+  <button class="test press" id="rb">Send a test</button><p class="rm" id="rm" role="status"></p></dialog>
 <div class="net" id="net" role="status" hidden></div>
 <script>
 const API='https://ymiiawsfwkkyfhzmcnmw.supabase.co/rest/v1/rpc/',PUB='sb_publishable_Tg5XU1NBdB9BpncmZKVZwg_-u5BE_r2';
@@ -437,20 +451,69 @@ function draw(){
 }
 function menu(open){
   $('menu').hidden=$('scrim').hidden=!open;if(!open)return;
-  $('menu').innerHTML='<p>Checking in as</p>'+cfg.people.map((n,i)=>`<button data-me="${i}">${av(i)}${esc(n)}${i===me?CHECK:''}</button>`).join('')+'<hr><button id="how">How points work</button>';
+  $('menu').innerHTML='<p>Checking in as</p>'+cfg.people.map((n,i)=>`<button data-me="${i}">${av(i)}${esc(n)}${i===me?CHECK:''}</button>`).join('')+'<hr><button id="rem">Daily reminder</button><button id="how">How points work</button>';
   $('menu').querySelector('button').focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
   const d=e.target.closest('[data-d]'),h=e.target.closest('[data-h]'),m=e.target.closest('[data-me]');
   if(h)answer(h.dataset.h,h.dataset.v);
-  else if(m){me=+m.dataset.me;store.set('me',me);was=null;menu(false);draw();}
+  else if(m){me=+m.dataset.me;store.set('me',me);was=null;menu(false);draw();R.moved();}
+  else if(e.target.closest('#rem')){menu(false);R.open();}
   else if(e.target.closest('#how')){menu(false);$('sheet').showModal();}
   else if(d&&!d.disabled){const n=+d.dataset.d;if(tab===1){scrolls[0]=0;sel=n;go(0);}else pick(n);}
 });
 $('me').onclick=()=>menu($('menu').hidden);$('scrim').onclick=()=>menu(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
 $('tab0').onclick=()=>go(0);$('tab1').onclick=()=>go(1);$('mini').onclick=()=>{scrolls[1]=0;go(1);};$('back').onclick=()=>pick(today());
-$('shx').onclick=()=>$('sheet').close();$('sheet').onclick=e=>{if(e.target===$('sheet')){const r=$('sheet').getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)$('sheet').close();}};
+$('shx').onclick=()=>$('sheet').close();$('rx').onclick=()=>$('rsheet').close();
+for(const x of ['sheet','rsheet'])$(x).onclick=e=>{if(e.target===$(x)){const r=$(x).getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)$(x).close();}};
+
+/* ---- daily reminder (web push) ---- */
+const R=(()=>{
+  const SEND='https://ymiiawsfwkkyfhzmcnmw.supabase.co/functions/v1/challenge-remind';
+  const say=t=>{$('rm').textContent=t;};
+  const post=async b=>{const r=await fetch(SEND,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();};
+  const ok=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  const current=async()=>ok()?(await navigator.serviceWorker.ready).pushManager.getSubscription():null;
+  const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const save=(sub,t)=>rpc('challenge_remind_set',{p:me,e:sub.endpoint,pk:b64(sub.getKey('p256dh')),au:b64(sub.getKey('auth')),t});
+  const nice=t=>new Date('2027-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  let key=null,timer=0;
+  const show=on=>{$('rs').setAttribute('aria-checked',on);$('rtr').hidden=$('rb').hidden=!on;};
+  async function open(){
+    show(false);say('');$('rs').disabled=true;$('rsheet').showModal();
+    if(!ok()){const app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+      return say(app?'This phone’s version of the app can’t do notifications yet. Update iOS, then add the app to your Home Screen again.':'Open the app from your Home Screen icon to turn this on.');}
+    try{const [sub,k]=await Promise.all([current(),key||post({a:'key'}).then(x=>x.key)]);key=k;
+      const t=sub&&Notification.permission==='granted'?await rpc('challenge_remind_get',{e:sub.endpoint}):null;
+      if(t){$('rt').value=t;show(true);say(`On for ${cfg.people[me]} at ${nice(t)}.`);}
+      $('rs').disabled=false;
+    }catch(e){say('Can’t connect. Check your connection and try again.');}
+  }
+  async function flip(){
+    const on=$('rs').getAttribute('aria-checked')!=='true';$('rs').disabled=true;
+    try{
+      if(on){
+        const p=await Notification.requestPermission();
+        if(p!=='granted')say('Notifications are blocked. Turn them on in Settings > Notifications, under this app’s name.');
+        else{const reg=await navigator.serviceWorker.ready;
+          const pad=key+'='.repeat((4-key.length%4)%4),raw=Uint8Array.from(atob(pad.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+          const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+          await save(sub,$('rt').value||'20:00');show(true);say(`On for ${cfg.people[me]} at ${nice($('rt').value||'20:00')}.`);}
+      }else{const sub=await current();if(sub){await save(sub,null);await sub.unsubscribe();}show(false);say('Reminder is off.');}
+    }catch(e){say('That didn’t work. Try again in a moment.');}
+    $('rs').disabled=false;
+  }
+  $('rs').onclick=flip;
+  $('rt').onchange=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const t=$('rt').value;if(!t)return;
+    try{const sub=await current();if(sub){await save(sub,t);say(`On for ${cfg.people[me]} at ${nice(t)}.`);}}catch(e){say('The new time didn’t save. Try again.');}},500);};
+  $('rb').onclick=async()=>{$('rb').disabled=true;say('Sending…');
+    try{const sub=await current(),x=await post({a:'test',k:KEY,e:sub.endpoint});say(x.sent?'Sent. It should show up in a few seconds.':'The test didn’t go through. Turn the reminder off and on, then try again.');}catch(e){say('The test didn’t go through. Try again in a moment.');}
+    $('rb').disabled=false;};
+  /* if someone else takes over this phone, its reminder follows them */
+  const moved=async()=>{try{const sub=await current();if(!sub)return;const t=await rpc('challenge_remind_get',{e:sub.endpoint});if(t)await save(sub,t);}catch(e){}};
+  return {open,moved};
+})();
 addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>16),{passive:true});
 addEventListener('resize',()=>{if(cfg&&me!==null&&tab===0)center(false);});
 let seen=today();
