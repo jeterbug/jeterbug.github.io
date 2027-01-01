@@ -6,31 +6,40 @@
 <title>January Challenge</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f4eee2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b231d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="January">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="preload" href="nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Fraunces;src:url(fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light;
-  --bg:#f4eee2;--ink:#221f1a;--ink-2:#5b5548;--line:rgba(38,35,29,.11);--well:rgba(60,50,30,.11);
-  --p0:#f47a45;--p0-ink:#a03a0f;--p1:#2f9a90;--p1-ink:#165f58;--on:#1d120b;
-  --glow0:rgba(255,140,84,.50);--glow1:rgba(70,186,174,.46);--glow2:rgba(255,206,120,.42);
-  --g1:rgba(255,255,255,.66);--g2:rgba(255,255,255,.40);--nav1:rgba(255,255,255,.62);--nav2:rgba(255,255,255,.44);
-  --rim:rgba(255,255,255,.95);--rim2:rgba(255,255,255,.25);--shade:0 10px 34px rgba(70,45,15,.13),0 1px 3px rgba(70,45,15,.07);
-  --lens:rgba(255,255,255,.88);--lens-sh:0 2px 10px rgba(70,45,15,.16),inset 0 1px 0 #fff;--solid:#fffaf0}
+  --bg:#fbf6ee;--ink:#23324a;--ink-2:#56627a;--line:rgba(35,50,74,.10);--well:rgba(35,50,74,.09);
+  --accent:#b4532a;--p0:#f6895a;--p0-ink:#a34419;--p1:#86c0ee;--p1-ink:#20649a;--on:#23283a;
+  --blue:#d3e3f2;--butter:#f6e3a8;--sage:#d8e7c2;--rose:#f0cfc7;--lilac:#e2daf0;
+  --glow0:rgba(246,196,160,.55);--glow1:rgba(168,208,242,.58);--glow2:rgba(246,227,168,.55);
+  --g1:rgba(255,255,255,.80);--g2:rgba(255,255,255,.58);--nav1:rgba(255,255,255,.66);--nav2:rgba(255,255,255,.42);
+  --rim:rgba(255,255,255,.98);--rim2:rgba(255,255,255,.45);--shade:0 8px 26px rgba(35,50,74,.10),0 1px 3px rgba(35,50,74,.07);
+  --lens:linear-gradient(180deg,#fff,rgba(251,246,238,.82));--lens-sh:0 2px 8px rgba(35,50,74,.13),inset 0 1px 0 #fff;--solid:#fffdf9;
+  --tk:linear-gradient(165deg,#fbeebf,#f3d98c);--tk-ink:#5e4a12;
+  --display:"Fraunces",ui-serif,Georgia,serif}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;
-  --bg:#141518;--ink:#f1f0ec;--ink-2:#bdbbb5;--line:rgba(255,255,255,.10);--well:rgba(255,255,255,.12);
-  --p0:#ff9466;--p0-ink:#ffae8a;--p1:#5cc4b9;--p1-ink:#86dbd2;
-  --glow0:rgba(224,98,46,.42);--glow1:rgba(36,140,131,.42);--glow2:rgba(120,84,200,.22);
-  --g1:rgba(255,255,255,.13);--g2:rgba(255,255,255,.06);--nav1:rgba(62,63,70,.60);--nav2:rgba(40,41,47,.52);
-  --rim:rgba(255,255,255,.42);--rim2:rgba(255,255,255,.06);--shade:0 12px 36px rgba(0,0,0,.38);
-  --lens:rgba(255,255,255,.20);--lens-sh:0 2px 10px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.30);--solid:#2b2c31}}
+  --bg:#2b231d;--ink:#f8efe2;--ink-2:#d2c5b2;--line:rgba(255,240,220,.11);--well:rgba(255,240,220,.13);
+  --accent:#ff9d72;--p0:#ff9a6e;--p0-ink:#ffb18f;--p1:#96cbf5;--p1-ink:#aed8f9;--on:#2a1d16;
+  --blue:#4f6d7d;--butter:#7c642a;--sage:#567340;--rose:#94503f;--lilac:#6d5379;
+  --glow0:rgba(170,84,48,.34);--glow1:rgba(62,108,148,.38);--glow2:rgba(138,111,40,.26);
+  --g1:rgba(255,238,216,.13);--g2:rgba(255,238,216,.07);--nav1:rgba(104,88,74,.60);--nav2:rgba(62,51,43,.52);
+  --rim:rgba(255,255,255,.36);--rim2:rgba(255,255,255,.07);--shade:0 10px 30px rgba(0,0,0,.30);
+  --lens:linear-gradient(180deg,rgba(255,240,220,.26),rgba(255,240,220,.14));--lens-sh:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.24);--solid:#3a3028;
+  --tk:linear-gradient(165deg,#8d7331,#6d5722);--tk-ink:#fdeebd}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;color:var(--ink);font:600 17px/1.4 "Nunito",ui-rounded,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* colour behind the glass: one glow per person */
 body::before{content:"";position:fixed;inset:-10vh 0;z-index:-1;pointer-events:none;background:
   radial-gradient(75vmax 48vmax at 0% 12%,var(--glow0),transparent 68%),
@@ -38,8 +47,8 @@ body::before{content:"";position:fixed;inset:-10vh 0;z-index:-1;pointer-events:n
   radial-gradient(65vmax 42vmax at 8% 100%,var(--glow2),transparent 70%),var(--bg)}
 main{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(116px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 h1,h2,h3,p{margin:0}
-h1{font-size:34px;line-height:1.12;letter-spacing:-.022em;font-weight:700;padding-right:130px}
-h2{font-size:22px;line-height:1.2;letter-spacing:-.015em;font-weight:700}
+h1{font:600 28px/1.15 var(--display);letter-spacing:-.01em;padding-right:62px;min-height:32px}
+h2{font:500 19px/1.2 var(--display)}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 :root{--spring:cubic-bezier(.3,1.45,.5,1)}
@@ -57,7 +66,12 @@ svg.k{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stro
 @keyframes in{from{opacity:0;transform:translateX(var(--from,0))}}
 .sub{color:var(--ink-2);min-height:36px;display:flex;align-items:center;gap:12px;margin:2px 0 14px}
 .back{min-height:36px;padding:0 15px;border-radius:18px;font-weight:600;font-size:15px;color:var(--ink)}
-.me{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,calc(50vw - 244px));min-height:46px;padding:0 17px;border-radius:23px;font-weight:600;display:flex;align-items:center}
+.me{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,calc(50vw - 244px));width:50px;height:50px;border-radius:25px;display:grid;place-items:center}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--on);font-weight:800;font-size:13px;line-height:1;flex:none}
+.me .av{width:38px;height:38px;font-size:18px}
+.band{display:flex;align-items:center;gap:8px;padding:9px 16px;min-height:46px;background:color-mix(in srgb,var(--b) 78%,transparent)}
+.band h2{flex:1}.band small{font-size:13px;font-weight:700;color:var(--ink-2)}@media (prefers-color-scheme:dark){.band small{color:var(--ink)}}
+.blue{--b:var(--blue)}.butter{--b:var(--butter)}.sage{--b:var(--sage)}
 
 /* day strip */
 .strip{padding:5px;margin-bottom:14px}
@@ -71,23 +85,46 @@ svg.k{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stro
 .track button:disabled u{visibility:hidden}
 .lens{position:absolute;left:0;top:0;width:calc(100%/7);height:66px;border-radius:21px;background:var(--lens);box-shadow:var(--lens-sh);transition:transform .5s var(--spring)}
 
-/* checklist */
-.list{overflow:hidden;margin-bottom:14px}
-.row{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 18px 10px 16px;text-align:left;font-weight:600;line-height:1.25;position:relative;transition:background .2s}
-.row+.row::before{content:"";position:absolute;top:0;left:62px;right:0;height:1px;background:var(--line)}
-.row:active{background:var(--well)}
-.row small{display:block;font-weight:400;font-size:14px;color:var(--ink-2);margin-top:2px}.row small:empty{display:none}
+/* check-ins */
+.sec{overflow:hidden;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px;min-height:66px;padding:10px 12px 10px 16px;font-weight:700;line-height:1.25}
+.row+.row{border-top:1px solid var(--line)}
+.row small{display:block;font-weight:600;font-size:14px;color:var(--ink-2);margin-top:1px}.row small:empty{display:none}
 .row .t{flex:1}
-.bead{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--well);box-shadow:inset 0 0 0 1.5px var(--ink-2);transition:background .2s,box-shadow .2s,transform .5s var(--spring)}
-.bead svg{width:18px;height:18px;stroke:var(--on);stroke-width:3;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .25s ease-out}
-.row:active .bead{transform:scale(.84)}
-[aria-pressed=true] .bead{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 72%,#fff),var(--c) 55%);box-shadow:inset 0 1px 1px rgba(255,255,255,.65),0 3px 10px color-mix(in srgb,var(--c) 45%,transparent)}
-[aria-pressed=true] .bead svg{stroke-dashoffset:0}
-.them{font-size:14px;color:var(--ct);white-space:nowrap;display:flex;align-items:center;gap:4px}.them svg{width:14px;height:14px;stroke-width:3.2}
+.them{position:relative;display:flex;flex:none}.them.n .av{opacity:.5}
+.them em{position:absolute;right:-5px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--solid);color:var(--ct);display:grid;place-items:center}
+.them em svg{width:11px;height:11px;stroke-width:3.6}.them.n em{color:var(--ink-2)}
+.yn{position:relative;display:grid;grid-template-columns:1fr 1fr;width:112px;height:46px;padding:3px;border-radius:23px;background:var(--well);flex:none;margin-left:4px}
+.yn::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:53px;border-radius:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 84%,#fff),var(--c) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 8px color-mix(in srgb,var(--c) 35%,transparent);opacity:0;scale:.7;transition:transform .42s var(--spring),opacity .16s,scale .42s var(--spring)}
+.yn[data-a=y]::before,.yn[data-a=n]::before{opacity:1;scale:1}
+.yn[data-a=n]::before{transform:translateX(53px);background:linear-gradient(180deg,color-mix(in srgb,var(--rose) 70%,#fff),var(--rose) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px rgba(35,50,74,.14)}
+@media (prefers-color-scheme:dark){.yn[data-a=n]::before{background:var(--rose);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}}
+.yn button{position:relative;font-weight:800;font-size:15px;color:var(--ink-2);border-radius:20px}
+.yn button::after{content:"";position:absolute;inset:-6px 0}
+.yn [data-v=y][aria-pressed=true]{color:var(--on)}.yn [data-v=n][aria-pressed=true]{color:var(--ink)}
+
+/* cheat meal ticket: two pieces, the stub tears off when it's used */
+.tk{display:flex;margin-bottom:14px;color:var(--tk-ink);filter:drop-shadow(0 5px 10px rgba(35,50,74,.14))}
+.tk>*{background:var(--tk);position:relative;min-height:92px;display:flex;align-items:center;transition:transform .55s var(--spring),opacity .3s}
+.tk .m{flex:1;gap:14px;padding:14px 12px 14px 18px;border-radius:20px 0 0 20px;-webkit-mask:radial-gradient(circle 10px at 100% 0,#0000 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at 100% 100%,#0000 96%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 10px at 100% 0,#0000 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at 100% 100%,#0000 96%,#000) bottom/100% 51% no-repeat}
+.tk .s{width:98px;padding:0 15px;flex:none;justify-content:center;border-radius:0 20px 20px 0;font-weight:800;font-size:16px;line-height:1.15;text-align:center;-webkit-mask:radial-gradient(circle 10px at 0 0,#0000 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at 0 100%,#0000 96%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 10px at 0 0,#0000 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at 0 100%,#0000 96%,#000) bottom/100% 51% no-repeat}
+.tk .s::before{content:"";position:absolute;left:0;top:14px;bottom:14px;border-left:2px dashed color-mix(in srgb,var(--tk-ink) 42%,transparent)}
+.tk>*::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.42),transparent 48%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+@media (prefers-color-scheme:dark){.tk>*::after{background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 48%);box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}}
+.tk .ic{width:42px;height:42px;stroke-width:1.7;flex:none}
+.tk strong{display:block;font:600 19px/1.2 var(--display)}.tk .m small{display:block;font-size:14px;font-weight:700;margin-top:3px;line-height:1.3}
+.tk .s:active{transform:translateX(5px) rotate(3deg)}
+.tk[data-s=used] .s,.tk[data-s=over] .s{transform:translateX(7px) rotate(5deg)}
+.tk[data-s=used],.tk[data-s=past]{--tk:color-mix(in srgb,var(--solid) 86%,var(--butter));--tk-ink:var(--ink-2)}
+.tk[data-s=over]{--tk:var(--rose);--tk-ink:var(--ink)}
+.tk[data-s=used] .m,.tk[data-s=over] .m,.tk[data-s=used] .s,.tk[data-s=over] .s{margin-right:0}
+.stamp{position:absolute;right:16px;top:12px;transform:rotate(-9deg);border:2px solid currentColor;border-radius:7px;padding:1px 8px;font-weight:800;font-size:13px;letter-spacing:.06em;opacity:.75}
+@media (max-width:374px){.stamp{display:none}.tk .ic{width:34px;height:34px}.tk .m{gap:11px;padding-left:15px}}
+.tix{display:flex;align-items:center;gap:6px}.tix svg{width:21px;height:21px;stroke-width:1.9;color:var(--ink-2);opacity:.6}.tix.ok svg{color:var(--tk-ink);opacity:1;fill:color-mix(in srgb,var(--butter) 70%,transparent)}
 .card{padding:18px}
 .mini{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:14px 16px}
-.mini .ring{width:70px;height:70px;flex:none}.mini .ring b{font-size:23px}
-.mini strong{display:block;font-size:17px;font-weight:600}.mini span.x{display:block;color:var(--ink-2);font-size:15px}
+.mini .ring{width:70px;height:70px;flex:none}.mini .ring b{font-size:24px}
+.mini strong{display:block;font-size:17px;font-weight:800}.mini span.x{display:block;color:var(--ink-2);font-size:15px}
 .mini>svg{margin-left:auto;color:var(--ink-2)}
 
 /* score ring */
@@ -95,19 +132,19 @@ svg.k{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stro
 .ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ring circle{fill:none;stroke-linecap:round;transition:stroke-dasharray .7s ease-out,stroke-dashoffset .7s ease-out}
 .ring .w{stroke:var(--well)}.ring .a{stroke:var(--c)}.ring .g{stroke:var(--ink);stroke-linecap:round}
-.ring b{font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
-.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 18px 22px;margin:14px 0}
+.ring b{font-family:var(--display);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 18px 22px}
 .hero .ring{width:min(236px,62vw);aspect-ratio:1}
 .hero .ring b{font-size:78px;display:block}.hero .ring span{color:var(--ink-2);font-size:16px;font-weight:500}
-.split{display:flex;gap:26px;font-weight:600;margin:20px 0 6px}.split span{display:flex;align-items:center}
+.split{display:flex;gap:26px;font-weight:800;margin:20px 0 6px}.split>span{display:flex;align-items:center;gap:8px}
 .say{color:var(--ink-2);text-wrap:balance}
-.h{display:flex;align-items:center;gap:8px;margin-bottom:16px}.h h2{flex:1;font-size:20px}.h h2 small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--ink-2);margin-top:2px}
-.ar{width:44px;height:44px;border-radius:50%;background:var(--well);display:grid;place-items:center}.ar:disabled{opacity:.35;cursor:default}
+.h{display:flex;align-items:center;gap:8px;margin-bottom:16px}.h h2{flex:1;font-size:24px;font-weight:600}
+.ar{width:40px;height:40px;border-radius:50%;position:relative;background:color-mix(in srgb,var(--solid) 60%,transparent);display:grid;place-items:center}.ar::after{content:"";position:absolute;inset:-3px}.ar:disabled{opacity:.4;cursor:default}
 .ppl{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.ppl h3{font-size:16px;font-weight:600;margin-bottom:9px;display:flex;align-items:center}
+.ppl h3{font-size:16px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .pips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}
 .pips i{height:12px;border-radius:6px;background:var(--well)}.pips .on{background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
-.ppl p{font-size:15px;color:var(--ink-2);line-height:1.5}.ppl p b{color:var(--ink);font-weight:600}
+.ppl p{font-size:15px;color:var(--ink-2);line-height:1.5}.ppl p b{color:var(--ink);font-weight:800}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal .wd{font-size:12px;text-align:center;color:var(--ink-2)}
 .cal button{position:relative;aspect-ratio:1;border-radius:12px;background:var(--well);overflow:hidden;font-weight:600;font-size:14px;transition:transform .45s var(--spring)}
@@ -118,14 +155,13 @@ svg.k{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stro
 .cal b{position:relative;font-weight:600;padding:2px 5px;border-radius:7px}
 .cal button:not(:disabled):not(.full) b{background:var(--solid)}.cal .full b{color:var(--on)}
 .key{font-size:14px;color:var(--ink-2);margin-top:14px}.key .dot{margin:0 4px 0 0}
-.card+.card{margin-top:14px}
 
 /* tab bar */
 .tabs{position:fixed;z-index:20;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom,0px) - 6px));margin-left:-122px;width:244px;height:64px;border-radius:32px;padding:4px;display:grid;grid-template-columns:1fr 1fr}
 .tabs .lens{left:4px;top:4px;width:118px;height:56px;border-radius:28px}
 .tabs[data-t="1"] .lens{transform:translateX(118px)}
-.tabs button{position:relative;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--ink-2)}
-.tabs [aria-selected=true]{color:var(--ink)}
+.tabs button{position:relative;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--ink-2)}
+.tabs [aria-selected=true]{color:var(--accent)}
 .tabs svg{width:24px;height:24px;stroke-width:2}
 .tabs:active .lens{scale:1.05 1.08}
 .edge{position:fixed;z-index:10;left:0;right:0;pointer-events:none}
@@ -135,11 +171,11 @@ svg.k{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stro
 /* menu and sheet */
 .menu{position:fixed;z-index:31;top:calc(66px + env(safe-area-inset-top,0px));right:max(16px,calc(50vw - 244px));width:250px;padding:8px;transform-origin:88% 0;animation:pop .38s var(--spring)}
 @keyframes pop{from{opacity:0;transform:scale(.5)}}
-.menu button{display:flex;align-items:center;width:100%;min-height:50px;padding:0 14px;border-radius:18px;font-weight:600;text-align:left}
+.menu button{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:0 14px;border-radius:18px;font-weight:600;text-align:left}
 .menu button:active{background:var(--well)}.menu button svg{margin-left:auto}
 .menu p{padding:8px 14px 4px;font-size:14px;color:var(--ink-2)}.menu hr{border:0;height:1px;background:var(--line);margin:6px 14px}
 .scrim{position:fixed;inset:0;z-index:30}
-.tint{--nav1:color-mix(in srgb,var(--solid) 84%,transparent);--nav2:color-mix(in srgb,var(--solid) 72%,transparent)}
+.tint{--nav1:color-mix(in srgb,var(--solid) 94%,transparent);--nav2:color-mix(in srgb,var(--solid) 88%,transparent)}
 dialog{border:0;color:inherit;max-width:504px;width:calc(100% - 16px);margin:auto auto max(8px,env(safe-area-inset-bottom,0px));max-height:82vh;padding:22px;border-radius:34px!important;overflow:auto}
 dialog.glass{position:fixed}
 dialog[open]{animation:up .45s var(--spring)}@keyframes up{from{transform:translateY(60%);opacity:0}}
@@ -149,7 +185,7 @@ dialog ul{margin:0;padding:0;list-style:none}dialog li{padding:12px 0;border-top
 .net{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 74px);background:var(--ink);color:var(--bg);padding:11px 17px;border-radius:20px;font-size:14px;font-weight:600;width:max-content;max-width:90vw}
 .gate{min-height:75vh;display:flex;flex-direction:column;justify-content:center;gap:12px}.gate h1{padding:0}.gate p{color:var(--ink-2)}
 #picks{display:grid;gap:12px;margin-top:10px}
-.pick{min-height:70px;border-radius:35px;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center}.pick .dot{width:16px;height:16px}
+.pick{min-height:70px;border-radius:35px;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}.pick{gap:12px}.pick .av{width:38px;height:38px;font-size:18px}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--g1:var(--solid);--g2:var(--solid);--nav1:var(--solid);--nav2:var(--solid)}body::before{background:var(--bg)}}
 </style>
@@ -162,17 +198,19 @@ dialog ul{margin:0;padding:0;list-style:none}dialog li{padding:12px 0;border-top
       <h1 id="dayname"></h1>
       <div class="sub"><span id="daynote"></span><button class="back glass press" id="back">Back to today</button></div>
       <div class="strip glass"><div class="track" id="track"></div></div>
-      <div class="list glass" id="list"></div>
+      <section class="sec glass"><div class="band blue"><h2>Check-in</h2><small id="left"></small></div><div id="list"></div></section>
+      <div class="tk" id="tk"></div>
       <button class="mini glass press" id="mini"><span class="ring" id="r0"></span><span><strong id="mt"></strong><span class="x" id="ms"></span></span><svg class="k" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
     </section>
     <section class="screen" id="s1" role="tabpanel" aria-labelledby="tab1" hidden>
       <h1>Progress</h1>
-      <div class="hero glass"><div class="ring" id="r1"></div><div class="split" id="split"></div><p class="say" id="say"></p></div>
-      <div class="card glass"><div class="h"><h2><span id="wkname"></span><small id="wkrange"></small></h2>
+      <div class="sub">The two of you, all month</div>
+      <section class="sec glass"><div class="band butter"><h2>Team score</h2></div><div class="hero"><div class="ring" id="r1"></div><div class="split" id="split"></div><p class="say" id="say"></p></div></section>
+      <section class="sec glass"><div class="band sage"><h2 id="wkname"></h2><small id="wkrange"></small>
         <button class="ar press" id="wp" aria-label="Previous week"><svg class="k" viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6"/></svg></button>
         <button class="ar press" id="wn" aria-label="Next week"><svg class="k" viewBox="0 0 20 20"><path d="M8 4l6 6-6 6"/></svg></button></div>
-        <div class="ppl" id="ppl"></div></div>
-      <div class="card glass"><div class="h"><h2>January</h2></div><div class="cal" id="cal"></div><p class="key" id="key"></p></div>
+        <div class="ppl card" id="ppl"></div></section>
+      <section class="sec glass"><div class="band blue"><h2>January</h2></div><div class="card"><div class="cal" id="cal"></div><p class="key" id="key"></p></div></section>
     </section>
     <div class="edge t"></div><div class="edge b"></div>
     <button class="me glass nav press" id="me" aria-haspopup="true"></button>
@@ -203,53 +241,55 @@ const over=()=>new Date()>=new Date(Y,1,1);
 
 /* ---- scoring ---- */
 const dailyFor=(cfg,p)=>cfg.daily.filter(x=>x.only===undefined||x.only===p); // "only" limits a habit to one person
-function score(cfg,has,now,ended){
+function score(cfg,has,now,ended,no=()=>false){
   const WP=cfg.workoutPoints,WN=cfg.workoutsPerWeek,out=[];
   let lost=0,max=0;
   for(let p=0;p<2;p++){
     const D=dailyFor(cfg,p).map(x=>x.id);max+=DAYS*D.length+4*WN*WP;
-    const pts=[0],used={};let sum=0,wk={};
+    const pts=[0],used={},cheatNo={};let sum=0,wk={};
     for(let d=1;d<=DAYS;d++){
       const w=mon(d);let n=0;const cheat=has(p,d,'cheat');
       for(const h of D){if(!has(p,d,h))continue;if(h==='food'&&cheat&&(used[w]||0)>=cfg.cheatsPerWeek)continue;n++;}
-      if(cheat)used[w]=(used[w]||0)+1;
+      if(cheat)cheatNo[d]=used[w]=(used[w]||0)+1;
       pts[d]=n;sum+=n;
       if(d<now||(d===now&&ended))lost+=D.length-n;
+      else if(d===now)lost+=D.filter(h=>no(p,d,h)||(h==='food'&&has(p,d,h)&&cheat&&used[w]>cfg.cheatsPerWeek)).length;
       if(has(p,d,'workout'))wk[w]=(wk[w]||0)+1;
     }
     for(let w=4;w<=25;w+=7){
       const c=Math.min(WN,wk[w]||0);sum+=c*WP;
-      let left=0;for(let d=w;d<w+7;d++)if((d>now||(d===now&&!ended))&&!has(p,d,'workout'))left++;
+      let left=0;for(let d=w;d<w+7;d++)if((d>now||(d===now&&!ended))&&!has(p,d,'workout')&&!(d===now&&no(p,d,'workout')))left++;
       lost+=Math.max(0,WN-c-left)*WP;
     }
     let s=0,d=now;if(d>0&&pts[d]<D.length)d--;
     while(d>0&&pts[d]===D.length){s++;d--;}
-    out.push({n:D.length,sum,pts,used,wk,streak:s});
+    out.push({n:D.length,sum,pts,used,cheatNo,wk,streak:s});
   }
   return {p:out,total:out[0].sum+out[1].sum,lost,max};
 }
 
 /* ---- state and sync ---- */
-let cfg=null,marks=new Set(),pend={},me=null,sel=0,busy=false,last=0;
-try{pend=JSON.parse(store.get('pend')||'{}')}catch(e){}
+let cfg=null,ans={},pend={}   /* answers: 'y', 'n' or '' */,me=null,sel=0,busy=false,last=0;
+try{pend=JSON.parse(store.get('pend2')||'{}')}catch(e){}
 const id=(p,d,h)=>p+'|'+d+'|'+h;
-const has=(p,d,h)=>{const k=id(p,d,h);return k in pend?pend[k]:marks.has(k);};
+const get=(p,d,h)=>{const k=id(p,d,h);return (k in pend?pend[k]:ans[k])||'';};
+const has=(p,d,h)=>get(p,d,h)==='y',no=(p,d,h)=>get(p,d,h)==='n';
 async function rpc(fn,body){
   const r=await fetch(API+fn,{method:'POST',headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify({k:KEY,...body})});
   if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e;}
   return r.json();
 }
-function take(x){cfg=x.config;marks=new Set(x.marks.map(m=>id(m[0],m[1],m[2])));store.set('cache',JSON.stringify(x));}
+function take(x){cfg=x.config;ans={};for(const m of x.marks)ans[id(...m)]='y';for(const m of x.nos||[])ans[id(...m)]='n';store.set('cache',JSON.stringify(x));}
 async function sync(){
   if(busy||!KEY)return;busy=true;
   try{
     for(const k of Object.keys(pend)){
-      const on=pend[k],[p,d,h]=k.split('|');
-      try{await rpc('challenge_set',{p:+p,d:+d,h,is_on:on});}
+      const a=pend[k],[p,d,h]=k.split('|');
+      try{await rpc('challenge_answer',{p:+p,d:+d,h,a:a?a==='y':null});}
       catch(e){if(e.status===400){delete pend[k];continue;}throw e;}   // rejected by the server: drop it
-      if(on)marks.add(k);else marks.delete(k);
-      if(pend[k]===on)delete pend[k];
-      store.set('pend',JSON.stringify(pend));
+      ans[k]=a;
+      if(pend[k]===a)delete pend[k];
+      store.set('pend2',JSON.stringify(pend));
     }
     const x=await rpc('challenge_get',{});
     if(!x){busy=false;return gate('This link isn’t working','Open the full private link again. It ends in a long code.');}
@@ -263,12 +303,15 @@ async function sync(){
 }
 function net(t){$('net').hidden=!t;$('net').textContent=t;}
 function gate(t,p){$('app').hidden=true;$('gate').hidden=false;$('gt').textContent=t;$('gp').textContent=p;$('picks').innerHTML='';}
-function toggle(h){const k=id(me,sel,h);pend[k]=!has(me,sel,h);store.set('pend',JSON.stringify(pend));draw();sync();}
+function answer(h,v){const k=id(me,sel,h);pend[k]=get(me,sel,h)===v?'':v;store.set('pend2',JSON.stringify(pend));draw();sync();}
 
 /* ---- drawing ---- */
 const CHECK='<svg class="k" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const set=(el,html)=>{if(el._h!==html){el.innerHTML=html;el._h=html;}};
+const DASH='<svg class="k" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg>';
+const TICKET='<svg class="k ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14.5 6v2M14.5 11v2M14.5 16v2"/></svg>';
+const av=i=>`<span class="av c${i}" aria-hidden="true">${esc(cfg.people[i][0])}</span>`;
 const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 const f=(d,o)=>dt(d).toLocaleDateString('en-US',o);
 let tab=0,wkv=null,strip=null;
@@ -294,42 +337,51 @@ function draw(){
   if(me===null){
     const s=store.get('me');if(s==='0'||s==='1')me=+s;
     else{gate('Who’s checking in?','This phone will remember. You can switch any time.');
-      N.forEach((n,i)=>{const b=document.createElement('button');b.className='pick glass press c'+i;b.innerHTML='<span class="dot"></span>'+esc(n);b.onclick=()=>{me=i;store.set('me',i);draw();scrollTo(0,0);center(false);};$('picks').append(b);});return;}
+      N.forEach((n,i)=>{const b=document.createElement('button');b.className='pick glass press c'+i;b.innerHTML=av(i)+esc(n);b.onclick=()=>{me=i;store.set('me',i);draw();scrollTo(0,0);center(false);};$('picks').append(b);});return;}
   }
   if(!sel)sel=Math.max(1,now);
   const first=$('app').hidden;$('gate').hidden=true;$('app').hidden=false;
-  const ended=over(),S=score(cfg,has,now,ended),you=1-me,P=S.p[me],mine=dailyFor(cfg,me);
-  set($('me'),`<span class="dot c${me}"></span>${esc(N[me])}`);$('me').setAttribute('aria-label','Checking in as '+N[me]+'. Open menu');
+  const ended=over(),S=score(cfg,has,now,ended,no),you=1-me,P=S.p[me],mine=dailyFor(cfg,me);
+  set($('me'),av(me));$('me').setAttribute('aria-label','Checking in as '+N[me]+'. Open menu');
   const slack=S.max-cfg.goal-S.lost;
   const say=S.total>=cfg.goal?'You hit the goal together!':ended?`The month finished ${pl(cfg.goal-S.total,'point')} short of the goal.`
     :slack<0?`The goal is out of reach by ${pl(-slack,'point')}. Keep stacking days.`:`You can miss ${pl(slack,'more point')} and still hit the goal.`;
   // today
   const w=mon(sel);
-  $('dayname').textContent=sel===now&&!ended?'Today':sel===now-1&&!ended?'Yesterday':f(sel,{weekday:'long'});
+  $('dayname').textContent=sel===now&&!ended?`Good ${(h=>h<12?'morning':h<17?'afternoon':'evening')(new Date().getHours())}, ${N[me]}`:sel===now-1&&!ended?'Yesterday':f(sel,{weekday:'long'});
   $('daynote').textContent=f(sel,sel>=now-1&&!ended?{weekday:'long',month:'long',day:'numeric'}:{month:'long',day:'numeric'});
   $('back').hidden=sel===now||ended||now<1;
   if(!strip){let h='<span class="lens"></span>';for(let d=1;d<=DAYS;d++)h+=`<button data-d="${d}" aria-label="${f(d,{weekday:'long',month:'long',day:'numeric'})}"><small>${f(d,{weekday:'short'})}</small>${d}<u><i></i></u></button>`;$('track').innerHTML=h;strip=[...$('track').querySelectorAll('button')];}
   $('track').className='track c'+me;$('track').firstChild.style.transform=`translateX(${(sel-1)*100}%)`;
   strip.forEach((b,i)=>{const d=i+1;b.disabled=d>now;if(d===sel)b.setAttribute('aria-current','date');else b.removeAttribute('aria-current');b.lastChild.firstChild.style.width=P.pts[d]/P.n*100+'%';});
-  const warm=sel<4,cu=P.used[w]||0,ch=has(me,sel,'cheat'),wo=P.wk[w]||0;
-  const rows=mine.map(x=>[x.id,x.label,x.id==='food'&&ch&&has(me,sel,'food')&&P.pts[sel]<mine.filter(y=>has(me,sel,y.id)).length?'No point today: over the cheat meal limit':'']);
-  rows.push(['workout','Worked out',warm?'Counts toward points from Monday':`${wo} of ${cfg.workoutsPerWeek} ${w===mon(now)?'this':'that'} week`]);
-  rows.push(['cheat','Had a cheat meal',cu===0?'This week’s is still available':cu<=cfg.cheatsPerWeek?(ch?'This is your one for the week':'This week’s is used'):`${cu} this week, limit is ${cfg.cheatsPerWeek}`]);
-  set($('list'),now<1?'<p class="card">Check-ins open January 1.</p>':rows.map(([k,l])=>`<button class="row c${me}" data-h="${k}"><span class="bead">${CHECK}</span><span class="t">${esc(l)}<small></small></span><span class="them c${you}" aria-label="${esc(N[you])} did this too">${esc(N[you])}${CHECK}</span></button>`).join(''));
-  if(now>0)rows.forEach(([k,,n],i)=>{const r=$('list').children[i];r.setAttribute('aria-pressed',has(me,sel,k));r.querySelector('small').textContent=n;
-    r.lastChild.hidden=!has(you,sel,k)||cfg.daily.some(x=>x.id===k&&x.only===me);});
+  const warm=sel<4,cu=P.used[w]||0,ch=has(me,sel,'cheat'),wo=P.wk[w]||0,over1=ch&&P.cheatNo[sel]>cfg.cheatsPerWeek;
+  const rows=mine.map(x=>[x.id,x.label,x.id==='food'&&over1&&has(me,sel,'food')?'No point: extra cheat meal':'']);
+  rows.push(['workout','Worked out',warm?'Points start Monday':`${wo} of ${cfg.workoutsPerWeek} ${w===mon(now)?'this':'that'} week`]);
+  const open=rows.filter(x=>!get(me,sel,x[0])).length;$('left').textContent=now<1?'':open?`${open} left`:'All answered';
+  set($('list'),now<1?'<p class="card">Check-ins open January 1.</p>':rows.map(([k,l])=>`<div class="row"><span class="t">${esc(l)}<small></small></span><span class="them c${you}" role="img">${av(you)}<em></em></span><span class="yn c${me}" role="group" aria-label="${esc(l)}"><button data-h="${k}" data-v="y">Yes</button><button data-h="${k}" data-v="n">No</button></span></div>`).join(''));
+  if(now>0)rows.forEach(([k,,n],i)=>{const r=$('list').children[i],g=get(me,sel,k),t=r.children[1],o=cfg.daily.some(x=>x.id===k&&x.only===me)?'':get(you,sel,k);
+    r.querySelector('small').textContent=n;r.lastChild.dataset.a=g;for(const b of r.lastChild.children)b.setAttribute('aria-pressed',b.dataset.v===g);
+    t.hidden=!o;t.classList.toggle('n',o==='n');t.setAttribute('aria-label',N[you]+(o==='y'?' said yes':' said no'));set(t.lastChild,o==='n'?DASH:CHECK);});
+  // cheat meal ticket
+  const T=$('tk');T.hidden=now<1;
+  if(!T._r){T._r=1;T.innerHTML=`<div class="m">${TICKET}<span><strong>Cheat meal</strong><small></small></span><span class="stamp">USED</span></div><button class="s" data-h="cheat" data-v="y"></button>`;}
+  const last=w+7>DAYS,day=d=>d===now&&!ended?'today':f(d,{weekday:'long'}),ud=[];for(let d=Math.max(1,w);d<w+7&&d<=DAYS;d++)if(has(me,d,'cheat'))ud.push(d);
+  const st=over1?'over':ch?'used':cu>=cfg.cheatsPerWeek?'past':'ready',tw=w===mon(now)&&!ended;
+  T.dataset.s=st;T.querySelector('.stamp').hidden=st==='ready'||st==='over';
+  T.querySelector('small').textContent=st==='ready'?(tw?`${cfg.cheatsPerWeek-cu} available this week`:'Not used that week'):st==='over'?'Extra one. No healthy eating point for this day.':st==='used'?`Used ${day(sel)}. Ate healthy can still be Yes.`:`Used ${day(ud[0])}.${last||!tw?'':' New one Monday.'}`;
+  const sb=T.lastChild;sb.textContent=ch?'Undo':st==='past'?'Had another':'Use it';sb.setAttribute('aria-label',ch?'Undo cheat meal':st==='past'?'Log another cheat meal':'Use cheat meal');
   ring($('r0'),S,11,`<b>${S.total}</b>`);
   $('mt').textContent=`${pl(S.total,'team point')}`;$('ms').textContent=S.total>=cfg.goal?'Goal reached!':`${cfg.goal-S.total} to go to reach ${cfg.goal}`;
   // progress
   ring($('r1'),S,9,`<b id="total">${S.total}</b><span id="of">of ${S.max} points</span><br><span>Goal ${cfg.goal}</span>`);
-  set($('split'),S.p.map((x,i)=>`<span><span class="dot c${i}"></span>${esc(N[i])} ${x.sum}</span>`).join(''));
+  set($('split'),S.p.map((x,i)=>`<span>${av(i)}${esc(N[i])} ${x.sum}</span>`).join(''));
   $('say').textContent=say;
   const cur=mon(Math.max(1,now)),v=wkv===null?cur:wkv;
   $('wkname').textContent=v<1?'Warm-up weekend':v===cur&&!ended?'This week':'Week '+((v-4)/7+1);
   $('wkrange').textContent=f(Math.max(1,v),{month:'short',day:'numeric'})+' to '+f(v+6,{day:'numeric'});
   $('wp').disabled=v<1;$('wn').disabled=v>=cur;$('wp').onclick=()=>{wkv=v-7;draw();};$('wn').onclick=()=>{wkv=v+7===cur?null:v+7;draw();};
   set($('ppl'),S.p.map((x,i)=>{const n=x.wk[v]||0,c=x.used[v]||0;
-    return `<div class="c${i}"><h3><span class="dot"></span>${esc(N[i])}</h3><div class="pips" aria-hidden="true">${[0,1,2,3,4].map(j=>`<i class="${j<n?'on':''}"></i>`).join('')}</div><p><b>${v<1?pl(n,'workout'):n+' of '+cfg.workoutsPerWeek}</b>${v<1?'':' workouts'}</p><p>Cheat meal: <b>${c===0?(v===cur&&!ended?'available':'not used'):c<=cfg.cheatsPerWeek?'used':c+' used'}</b></p><p>Streak: <b>${pl(x.streak,'day')}</b></p></div>`}).join(''));
+    return `<div class="c${i}"><h3>${av(i)}${esc(N[i])}</h3><div class="pips" aria-hidden="true">${[0,1,2,3,4].map(j=>`<i class="${j<n?'on':''}"></i>`).join('')}</div><p><b>${v<1?pl(n,'workout'):n+' of '+cfg.workoutsPerWeek}</b>${v<1?'':' workouts'}</p><p class="tix ${c===0?'ok':''}">${TICKET}<span><b>${c===0?(v===cur&&!ended?'Available':'Not used'):c<=cfg.cheatsPerWeek?'Used':c+' used'}</b></span></p><p>Streak: <b>${pl(x.streak,'day')}</b></p></div>`}).join(''));
   let c=['M','T','W','T','F','S','S'].map(x=>`<span class="wd" aria-hidden="true">${x}</span>`).join('')+'<span></span>'.repeat(4);
   for(let d=1;d<=DAYS;d++){const a=S.p[0].pts[d],b=S.p[1].pts[d],na=S.p[0].n,nb=S.p[1].n;
     c+=`<button data-d="${d}" ${d>now?'disabled':''} class="${d===now&&!ended?'now':''} ${a===na&&b===nb?'full':''}" aria-label="January ${d}: ${esc(N[0])} ${a} of ${na}, ${esc(N[1])} ${b} of ${nb}"><i class="c0" style="height:${a/na*100}%"></i><i class="c1" style="height:${b/nb*100}%"></i><b>${d}</b></button>`;}
@@ -337,20 +389,20 @@ function draw(){
   set($('key'),`<span class="dot c0"></span>${esc(N[0])} fills the left, <span class="dot c1"></span>${esc(N[1])} the right. Tap a day to open it.`);
   set($('rules'),[`Each daily habit is 1 point: ${cfg.daily.map(x=>esc(x.label.toLowerCase())+(x.only===undefined?'':` (${esc(N[x.only])} only)`)).join(', ')}.`,
     `Each workout is ${cfg.workoutPoints} points, up to ${cfg.workoutsPerWeek} per week, Monday to Sunday. Log one per day.`,
-    'Your first cheat meal each week is free: still check off eating healthy that day. After that, a cheat meal day earns no eating point.',
+    'You each get one cheat meal ticket a week. Using it is free: you can still say Yes to eating healthy that day. An extra cheat meal means no eating point for that day.',
     'January 1 to 3 is a warm-up: daily habits count, workouts don’t yet.',
     'A streak counts days in a row with every daily habit done.',
-    'A miss only costs that point. You can go back and fix any past day.'].map(x=>`<li>${x}</li>`).join(''));
+    'A No only costs that point. Tap an answer again to clear it, and go back to fix any past day.'].map(x=>`<li>${x}</li>`).join(''));
   if(first)center(false);
 }
 function menu(open){
   $('menu').hidden=$('scrim').hidden=!open;if(!open)return;
-  $('menu').innerHTML='<p>Checking in as</p>'+cfg.people.map((n,i)=>`<button data-me="${i}"><span class="dot c${i}"></span>${esc(n)}${i===me?CHECK:''}</button>`).join('')+'<hr><button id="how">How points work</button>';
+  $('menu').innerHTML='<p>Checking in as</p>'+cfg.people.map((n,i)=>`<button data-me="${i}">${av(i)}${esc(n)}${i===me?CHECK:''}</button>`).join('')+'<hr><button id="how">How points work</button>';
   $('menu').querySelector('button').focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
   const d=e.target.closest('[data-d]'),h=e.target.closest('[data-h]'),m=e.target.closest('[data-me]');
-  if(h)toggle(h.dataset.h);
+  if(h)answer(h.dataset.h,h.dataset.v);
   else if(m){me=+m.dataset.me;store.set('me',me);menu(false);draw();}
   else if(e.target.closest('#how')){menu(false);$('sheet').showModal();}
   else if(d&&!d.disabled){const n=+d.dataset.d;if(tab===1){scrolls[0]=0;sel=n;go(0);}else pick(n);}
